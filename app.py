@@ -135,7 +135,14 @@ with beam_tab:
             "Full-span UDL (kN/m)", min_value=0.0, value=1.47, step=0.1
         )
         point_load_kn = st.number_input(
-            "Midspan / free-end point load (kN)", min_value=0.0, value=0.0, step=0.5
+            "Point load (kN)", min_value=0.0, value=0.0, step=0.5
+        )
+        point_load_position = st.number_input(
+            "Point load position from left support / fixed end (m)",
+            min_value=0.0,
+            max_value=float(span),
+            value=float(span / 2.0 if model == "Simply supported" else span),
+            step=0.1,
         )
         limit_ratio = st.selectbox("Deflection limit", [200, 250, 300, 360, 500], index=1)
 
@@ -148,6 +155,7 @@ with beam_tab:
                 second_moment_area_m4=section.second_moment_area_x_m4,
                 udl_n_per_m=udl_kn_m * 1_000.0,
                 midspan_point_load_n=point_load_kn * 1_000.0,
+                point_load_position_m=point_load_position,
             )
         else:
             beam = cantilever_beam(
@@ -156,6 +164,7 @@ with beam_tab:
                 second_moment_area_m4=section.second_moment_area_x_m4,
                 udl_n_per_m=udl_kn_m * 1_000.0,
                 tip_point_load_n=point_load_kn * 1_000.0,
+                point_load_position_m=point_load_position,
             )
 
         section_modulus = min(
@@ -169,8 +178,9 @@ with beam_tab:
         a, b, c, d = st.columns(4)
         a.metric("Maximum shear", f"{beam.max_shear_force_n / 1_000:.3f} kN")
         b.metric("Maximum moment", f"{beam.max_bending_moment_nm / 1_000:.3f} kN·m")
-        c.metric("Maximum deflection", f"{beam.max_deflection_m * 1_000:.2f} mm")
-        d.metric("Elastic bending stress", f"{stress.bending_stress_mpa:.2f} MPa")
+        c.metric("Maximum moment location", f"{beam.max_bending_moment_location_m:.2f} m")
+        d.metric("Maximum deflection", f"{beam.max_deflection_m * 1_000:.2f} mm")
+        st.metric("Elastic bending stress", f"{stress.bending_stress_mpa:.2f} MPa")
         if deflection.passes:
             st.success(
                 f"Deflection is within the selected L/{limit_ratio} limit "
