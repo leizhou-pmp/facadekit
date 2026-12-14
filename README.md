@@ -118,6 +118,7 @@ jurisdiction-specific ULS/SLS factors.
 - [Wind loads](docs/wind-loads.md)
 - [Mullion beam analysis](docs/mullion-analysis.md)
 - [Continuous beam analysis](docs/continuous-beam.md)
+- [Independent beam reference benchmarks](docs/reference-benchmarks.md)
 - [Partial-span distributed loads](docs/partial-distributed-loads.md)
 - [Load combinations](docs/load-combinations.md)
 - [Transom analysis](docs/transom-analysis.md)
