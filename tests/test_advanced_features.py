@@ -122,3 +122,25 @@ def test_report_payload_and_pdf_rendering():
     pdf = render_pdf_report(report)
     assert pdf.startswith(b"%PDF-")
     assert len(pdf) > 1_000
+
+
+def test_partial_udl_two_span_three_moment_benchmark():
+    # Two 4 m spans, EI constant. A 1 kN/m patch acts from 1 m to 3 m
+    # of the first span only. The three-moment equation gives M_B = -687.5 N.m.
+    result = continuous_beam(
+        [4.0, 4.0],
+        200e9,
+        8e-6,
+        distributed_loads_by_span=[
+            [BeamDistributedLoad(1.0, 3.0, 1_000.0)],
+            [],
+        ],
+    )
+    assert result.spans[0].left_end_moment_nm == pytest.approx(0.0, abs=1e-8)
+    assert result.spans[0].right_end_moment_nm == pytest.approx(-687.5)
+    assert result.spans[1].left_end_moment_nm == pytest.approx(-687.5)
+    assert result.spans[1].right_end_moment_nm == pytest.approx(0.0, abs=1e-8)
+    assert result.support_reactions_n == pytest.approx(
+        [828.125, 1_343.75, -171.875]
+    )
+    assert sum(result.support_reactions_n) == pytest.approx(2_000.0)
