@@ -1,6 +1,7 @@
 import pytest
 
 from facadekit.beam import (
+    BeamDistributedLoad,
     BeamPointLoad,
     check_bending_stress,
     check_deflection,
@@ -117,6 +118,100 @@ def test_udl_scalar_applies_to_all_spans():
     assert sum(result.support_reactions_n) == pytest.approx(2_500.0)
 
 
+def test_partial_udl_has_correct_total_load_and_global_moment_equilibrium():
+    result = continuous_beam(
+        span_lengths_m=[4.0, 4.0],
+        elastic_modulus_pa=200e9,
+        second_moment_area_m4=8e-6,
+        distributed_loads_by_span=[
+            [BeamDistributedLoad(1.0, 3.0, 1_000.0)],
+            [],
+        ],
+    )
+
+    assert result.total_applied_load_n == pytest.approx(2_000.0)
+    assert sum(result.support_reactions_n) == pytest.approx(2_000.0)
+    # The patch resultant acts at x=2 m; take moments about the left support.
+    assert (
+        4.0 * result.support_reactions_n[1]
+        + 8.0 * result.support_reactions_n[2]
+    ) == pytest.approx(4_000.0)
+    assert result.spans[0].right_end_moment_nm == pytest.approx(
+        result.spans[1].left_end_moment_nm
+    )
+
+
+def test_adjacent_partial_patches_are_equivalent_to_full_span_udl():
+    full_load = continuous_beam(
+        span_lengths_m=[4.0, 4.0],
+        elastic_modulus_pa=200e9,
+        second_moment_area_m4=8e-6,
+        udl_n_per_m=[1_000.0, 0.0],
+    )
+    split_load = continuous_beam(
+        span_lengths_m=[4.0, 4.0],
+        elastic_modulus_pa=200e9,
+        second_moment_area_m4=8e-6,
+        distributed_loads_by_span=[
+            [
+                BeamDistributedLoad(0.0, 2.0, 1_000.0),
+                BeamDistributedLoad(2.0, 4.0, 1_000.0),
+            ],
+            [],
+        ],
+    )
+
+    assert split_load.total_applied_load_n == pytest.approx(
+        full_load.total_applied_load_n
+    )
+    assert split_load.support_reactions_n == pytest.approx(
+        full_load.support_reactions_n
+    )
+    for split_span, full_span in zip(split_load.spans, full_load.spans, strict=True):
+        assert split_span.left_end_moment_nm == pytest.approx(
+            full_span.left_end_moment_nm
+        )
+        assert split_span.right_end_moment_nm == pytest.approx(
+            full_span.right_end_moment_nm
+        )
+        assert split_span.max_bending_moment_nm == pytest.approx(
+            full_span.max_bending_moment_nm
+        )
+        assert split_span.max_deflection_m == pytest.approx(
+            full_span.max_deflection_m
+        )
+
+
+def test_full_span_and_overlapping_partial_udls_are_additive():
+    result_from_legacy_and_patch = continuous_beam(
+        span_lengths_m=[4.0, 4.0],
+        elastic_modulus_pa=200e9,
+        second_moment_area_m4=8e-6,
+        udl_n_per_m=[1_000.0, 0.0],
+        distributed_loads_by_span=[
+            [BeamDistributedLoad(1.0, 3.0, 500.0)],
+            [],
+        ],
+    )
+    result_from_patches = continuous_beam(
+        span_lengths_m=[4.0, 4.0],
+        elastic_modulus_pa=200e9,
+        second_moment_area_m4=8e-6,
+        distributed_loads_by_span=[
+            [
+                BeamDistributedLoad(0.0, 4.0, 1_000.0),
+                BeamDistributedLoad(1.0, 3.0, 500.0),
+            ],
+            [],
+        ],
+    )
+
+    assert result_from_patches.total_applied_load_n == pytest.approx(5_000.0)
+    assert result_from_patches.support_reactions_n == pytest.approx(
+        result_from_legacy_and_patch.support_reactions_n
+    )
+
+
 @pytest.mark.parametrize(
     "span_lengths",
     [[], [4.0], [0.0, 3.0], [4.0, -1.0], [4.0, float("inf")]],
@@ -136,6 +231,8 @@ def test_continuous_beam_rejects_invalid_spans(span_lengths):
         {"point_loads_by_span": [[]]},
         {"point_loads_by_span": [[BeamPointLoad(5.0, 100.0)], []]},
         {"point_loads_by_span": [[object()], []]},
+        {"distributed_loads_by_span": [[object()], []]},
+        {"distributed_loads_by_span": [[BeamDistributedLoad(1.0, 5.0, 100.0)], []]},
     ],
 )
 def test_continuous_beam_rejects_invalid_inputs(kwargs):
@@ -156,3 +253,13 @@ def test_beam_point_load_rejects_negative_values():
         BeamPointLoad(-0.1, 100.0)
     with pytest.raises(ValueError):
         BeamPointLoad(0.1, -100.0)
+
+
+
+def test_beam_distributed_load_rejects_invalid_values():
+    with pytest.raises(ValueError):
+        BeamDistributedLoad(-0.1, 1.0, 100.0)
+    with pytest.raises(ValueError):
+        BeamDistributedLoad(0.0, 0.0, 100.0)
+    with pytest.raises(ValueError):
+        BeamDistributedLoad(0.0, 1.0, -100.0)
