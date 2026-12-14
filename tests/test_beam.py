@@ -107,7 +107,7 @@ def test_simply_supported_point_load_at_support_has_no_span_effect(position):
 @pytest.mark.parametrize("position", [-0.01, 4.01, float("inf"), float("nan")])
 def test_simply_supported_rejects_point_load_outside_span(position):
     with pytest.raises(ValueError):
-        simply_supported_beam(4.0, 200e9, 8e-6, 1_000.0, position)
+        simply_supported_beam(4.0, 200e9, 8e-6, midspan_point_load_n=1_000.0, point_load_position_m=position)
 
 
 def test_cantilever_udl_only():
