@@ -859,6 +859,57 @@ def apply_app_theme() -> None:
                 line-height:1.25 !important;
             }
         }
+
+        /* Wrap-safe radio navigation used by the main calculator workspace */
+        [data-testid="stRadio"] { margin:0 0 13px; }
+        [data-testid="stRadio"] div[role="radiogroup"] {
+            display:flex !important;
+            flex-direction:row !important;
+            flex-wrap:wrap !important;
+            align-items:stretch !important;
+            gap:8px !important;
+            width:100% !important;
+        }
+        [data-testid="stRadio"] div[role="radiogroup"] label {
+            display:flex !important;
+            flex:0 0 auto !important;
+            align-items:center !important;
+            justify-content:center !important;
+            min-height:42px;
+            margin:0 !important;
+            padding:8px 15px !important;
+            border:1px solid #29485b;
+            border-radius:10px;
+            background:linear-gradient(145deg,#102638,#0d2030);
+            color:#a9c0ce !important;
+            transition:background .16s ease,border-color .16s ease,transform .16s ease;
+        }
+        [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
+            border-color:#35bdaa;
+            background:linear-gradient(135deg,#15545b,#123a4b);
+            color:#d8fff7 !important;
+            box-shadow:0 5px 18px rgba(26,176,158,.12);
+        }
+        [data-testid="stRadio"] div[role="radiogroup"] label:hover {
+            border-color:#4f918f;
+            transform:translateY(-1px);
+        }
+        @media(max-width:600px) {
+            [data-testid="stRadio"] div[role="radiogroup"] label {
+                flex:1 1 calc(50% - 8px) !important;
+                min-width:0 !important;
+                max-width:calc(50% - 4px) !important;
+                padding:8px 7px !important;
+                white-space:normal !important;
+                text-align:center;
+            }
+            [data-testid="stRadio"] div[role="radiogroup"] label p {
+                font-size:11px !important;
+                line-height:1.25 !important;
+                text-align:center !important;
+                margin:0 !important;
+            }
+        }
         .fk-engineering-notice {
             display:flex;align-items:center;gap:11px;
             padding:11px 15px;margin:0 0 17px;
