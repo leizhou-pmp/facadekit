@@ -181,3 +181,69 @@ def rectangular_hollow_section(
         RectangularPart(width - thickness, thickness, thickness, inner_height),
     ]
     return composite_rectangular_section(parts)
+
+
+def i_section(
+    width_m: float,
+    height_m: float,
+    flange_thickness_m: float,
+    web_thickness_m: float,
+) -> SectionProperties:
+    """Calculate properties of a doubly symmetric I-section (wide-flange/stiffener).
+
+    Composed of top flange, bottom flange, and central web as non-overlapping
+    rectangles. Corner fillets and radii are ignored.
+    """
+    width = _positive("width_m", width_m)
+    height = _positive("height_m", height_m)
+    flange_t = _positive("flange_thickness_m", flange_thickness_m)
+    web_t = _positive("web_thickness_m", web_thickness_m)
+    if 2.0 * flange_t >= height:
+        raise ValueError("flange_thickness_m must be less than half of height_m")
+    if web_t >= width:
+        raise ValueError("web_thickness_m must be less than width_m")
+
+    web_height = height - 2.0 * flange_t
+    web_x = (width - web_t) / 2.0
+    parts = [
+        RectangularPart(0.0, 0.0, width, flange_t),
+        RectangularPart(0.0, height - flange_t, width, flange_t),
+        RectangularPart(web_x, flange_t, web_t, web_height),
+    ]
+    return composite_rectangular_section(parts)
+
+
+def c_channel_section(
+    width_m: float,
+    height_m: float,
+    flange_thickness_m: float,
+    web_thickness_m: float,
+) -> SectionProperties:
+    """Calculate properties of a singly symmetric C-channel section (web at x=0).
+
+    Composed of a vertical web along the left edge and horizontal top/bottom
+    flanges extending to width_m. Corner fillets and lips are ignored.
+    """
+    width = _positive("width_m", width_m)
+    height = _positive("height_m", height_m)
+    flange_t = _positive("flange_thickness_m", flange_thickness_m)
+    web_t = _positive("web_thickness_m", web_thickness_m)
+    if 2.0 * flange_t >= height:
+        raise ValueError("flange_thickness_m must be less than half of height_m")
+    if web_t >= width:
+        raise ValueError("web_thickness_m must be less than width_m")
+
+    web_height = height - 2.0 * flange_t
+    parts = [
+        RectangularPart(0.0, 0.0, width, flange_t),
+        RectangularPart(0.0, height - flange_t, width, flange_t),
+        RectangularPart(0.0, flange_t, web_t, web_height),
+    ]
+    return composite_rectangular_section(parts)
+
+
+def linear_mass_kg_per_m(area_m2: float, density_kg_per_m3: float = 2_700.0) -> float:
+    """Return linear mass (kg/m) from cross-sectional area and material density."""
+    area = _positive("area_m2", area_m2)
+    density = _positive("density_kg_per_m3", density_kg_per_m3)
+    return area * density

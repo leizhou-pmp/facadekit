@@ -1,26 +1,34 @@
-"""Shared visual system for FacadeKit's Streamlit pages."""
+"""Shared visual system and engineering SVG components for FacadeKit."""
 
 from __future__ import annotations
 
 from html import escape
+from typing import TYPE_CHECKING
 
 import streamlit as st
 
+if TYPE_CHECKING:
+    from facadekit.beam_profile import BeamProfile
+
 
 def apply_app_theme() -> None:
-    """Apply a consistent, responsive visual system across all app pages."""
+    """Apply a unified, high-contrast dark architectural workbench theme."""
     st.markdown(
         """
         <style>
         :root {
-            --fk-ink: #172536;
-            --fk-muted: #68788a;
-            --fk-line: #e3eaf1;
-            --fk-brand: #167d78;
-            --fk-brand-dark: #11635f;
-            --fk-brand-soft: #eaf5f3;
-            --fk-paper: #f5f8fb;
-            --fk-white: #ffffff;
+            --fk-bg: #07111c;
+            --fk-surface: #0d1e2e;
+            --fk-surface-2: #12283c;
+            --fk-border: #1e3a4f;
+            --fk-border-strong: #2d556e;
+            --fk-ink: #eaf3f8;
+            --fk-muted: #8ea6b8;
+            --fk-brand: #2ad4c1;
+            --fk-brand-deep: #138a82;
+            --fk-pass: #34d399;
+            --fk-warn: #f59e0b;
+            --fk-fail: #f87171;
         }
         html, body, [class*="css"] {
             font-family: Inter, ui-sans-serif, system-ui, -apple-system,
@@ -28,901 +36,571 @@ def apply_app_theme() -> None:
         }
         [data-testid="stAppViewContainer"] {
             background:
-                radial-gradient(ellipse at 88% 0%, rgba(22,125,120,.055), transparent 30%),
-                var(--fk-paper);
+                radial-gradient(ellipse at 82% -5%, rgba(42,212,193,.11), transparent 36%),
+                radial-gradient(ellipse at 8% 100%, rgba(30,104,154,.10), transparent 40%),
+                linear-gradient(155deg, #060f19 0%, #091624 52%, #0a1b2a 100%);
             color: var(--fk-ink);
         }
         [data-testid="stHeader"] {
-            background: rgba(245,248,251,.82);
+            background: rgba(7,17,28,.85);
             backdrop-filter: blur(12px);
         }
-        .block-container {
-            max-width: 1460px;
-            padding-top: 2.25rem;
-            padding-bottom: 3.5rem;
+        [data-testid="stMainBlockContainer"], .stMainBlockContainer, .block-container {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 1560px !important;
+            margin: 0 auto !important;
+            padding: 1.5rem clamp(18px, 2.8vw, 44px) 2.75rem !important;
         }
         section[data-testid="stSidebar"] {
-            background: #fbfcfe;
-            border-right: 1px solid var(--fk-line);
+            background: linear-gradient(180deg, #06101b 0%, #0a1927 100%);
+            border-right: 1px solid var(--fk-border);
         }
-        section[data-testid="stSidebar"] > div {
-            padding-top: 1rem;
-        }
-        [data-testid="stSidebarNav"] {
-            padding-top: .35rem;
-        }
+        section[data-testid="stSidebar"] > div { padding-top: 0.85rem; }
+        [data-testid="stSidebarNav"] { padding-top: 0.25rem; }
         [data-testid="stSidebarNav"] a {
-            border-radius: 9px;
-            margin: 2px 7px;
-            min-height: 2.45rem;
-            transition: background .16s ease, color .16s ease;
+            border-radius: 10px;
+            margin: 2px 8px;
+            min-height: 2.35rem;
+            color: #a6bece;
+            transition: background .15s ease, color .15s ease;
         }
         [data-testid="stSidebarNav"] a:hover {
-            background: #edf5f5;
-            color: var(--fk-brand-dark);
+            background: rgba(42,212,193,.11);
+            color: #e9fffb;
         }
         [data-testid="stSidebarNav"] a[aria-current="page"] {
-            background: var(--fk-brand-soft);
-            color: var(--fk-brand-dark);
+            background: linear-gradient(90deg, rgba(42,212,193,.22), rgba(42,212,193,.06));
+            color: #8bf2e3;
             font-weight: 650;
+            border-left: 2.5px solid var(--fk-brand);
         }
         .fk-sidebar-brand {
             display: flex;
             align-items: center;
             gap: 11px;
-            padding: 5px 9px 17px;
-            margin: 0 7px 12px;
-            border-bottom: 1px solid var(--fk-line);
+            padding: 4px 10px 15px;
+            margin: 0 8px 10px;
+            border-bottom: 1px solid var(--fk-border);
         }
         .fk-monogram {
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            color: white;
-            background: linear-gradient(145deg, #1c9188, #145d66);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            color: #062124;
+            background: linear-gradient(145deg, #4bf0dc, #179b93);
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 850;
             letter-spacing: -.04em;
-            box-shadow: 0 5px 13px rgba(18,107,103,.2);
+            box-shadow: 0 4px 14px rgba(42,212,193,.28);
         }
-        .fk-brand-name { color: var(--fk-ink); font-size: 15px; font-weight: 750; }
-        .fk-brand-caption { color: var(--fk-muted); font-size: 10px; margin-top: 1px; }
+        .fk-brand-name { color: #f2f9fc; font-size: 15px; font-weight: 760; }
+        .fk-brand-caption { color: var(--fk-muted); font-size: 10.5px; margin-top: 1px; }
+
+        /* Compact Precision Page Header */
         .fk-page-header {
             position: relative;
             overflow: hidden;
-            padding: 25px 29px 24px;
-            margin-bottom: 23px;
-            border: 1px solid #e1e9ef;
-            border-radius: 19px;
-            background: linear-gradient(115deg, #fff 0%, #fff 62%, #f0f8f7 100%);
-            box-shadow: 0 8px 26px rgba(26,48,68,.035);
-        }
-        .fk-page-header:after {
-            content: "";
-            position: absolute;
-            width: 220px;
-            height: 220px;
-            border-radius: 50%;
-            right: -78px;
-            top: -118px;
-            background: rgba(22,125,120,.055);
-            pointer-events: none;
-        }
-        .fk-eyebrow {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--fk-brand-dark);
-            font-size: 10px;
-            font-weight: 750;
-            letter-spacing: .13em;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .fk-eyebrow-dot {
-            width: 7px; height: 7px; border-radius: 99px;
-            background: #24988d; box-shadow: 0 0 0 4px #e5f3f0;
-        }
-        .fk-heading-row {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 22px;
-        }
-        .fk-page-title {
-            color: var(--fk-ink);
-            font-size: clamp(26px, 3vw, 35px);
-            line-height: 1.12;
-            letter-spacing: -.045em;
-            font-weight: 760;
-            margin: 0;
-        }
-        .fk-page-subtitle {
-            color: var(--fk-muted);
-            font-size: 13px;
-            line-height: 1.65;
-            margin: 8px 0 0;
-            max-width: 760px;
-        }
-        .fk-status-pill {
-            z-index: 1;
-            flex: 0 0 auto;
-            padding: 7px 11px;
-            border-radius: 99px;
-            border: 1px solid #d7e9e5;
-            background: rgba(234,245,243,.8);
-            color: #176b65;
-            font-size: 10px;
-            font-weight: 750;
-            letter-spacing: .08em;
-        }
-        .fk-section-heading { margin: 4px 0 13px; }
-        .fk-section-kicker {
-            color: var(--fk-brand);
-            font-size: 10px;
-            font-weight: 750;
-            letter-spacing: .11em;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-        .fk-section-title {
-            color: var(--fk-ink);
-            font-size: 19px;
-            font-weight: 720;
-            letter-spacing: -.025em;
-            margin: 0;
-        }
-        .fk-section-caption {
-            color: var(--fk-muted);
-            font-size: 12px;
-            margin: 5px 0 0;
-            line-height: 1.55;
-        }
-        h1, h2, h3 { color: var(--fk-ink); letter-spacing: -.025em; }
-        h2 { font-size: 1.22rem; font-weight: 720; }
-        h3 { font-size: 1.03rem; font-weight: 700; }
-        p, label, .stMarkdown { color: var(--fk-ink); }
-        .stCaption, [data-testid="stCaptionContainer"] { color: var(--fk-muted); }
-        [data-testid="stMetric"] {
-            padding: 15px 16px 13px;
-            border: 1px solid var(--fk-line);
-            border-radius: 14px;
-            background: var(--fk-white);
-            box-shadow: 0 4px 14px rgba(27,48,68,.035);
-            min-height: 94px;
-        }
-        [data-testid="stMetricLabel"] {
-            color: var(--fk-muted);
-            font-size: 11px;
-            font-weight: 600;
-        }
-        [data-testid="stMetricValue"] {
-            color: var(--fk-ink);
-            font-size: 1.45rem;
-            font-weight: 730;
-            letter-spacing: -.035em;
-        }
-        [data-testid="stMetricDelta"] { font-size: 11px; }
-        div[data-baseweb="input"] > div,
-        div[data-baseweb="select"] > div,
-        div[data-baseweb="textarea"] > div {
-            border-color: #dce5ed;
-            border-radius: 10px;
-            background: #fff;
-            transition: border-color .15s ease, box-shadow .15s ease;
-        }
-        div[data-baseweb="input"] > div:focus-within,
-        div[data-baseweb="select"] > div:focus-within,
-        div[data-baseweb="textarea"] > div:focus-within {
-            border-color: #75aaa5;
-            box-shadow: 0 0 0 3px rgba(22,125,120,.10);
-        }
-        [data-testid="stNumberInput"] label,
-        [data-testid="stTextInput"] label,
-        [data-testid="stSelectbox"] label,
-        [data-testid="stCheckbox"] label,
-        [data-testid="stTextArea"] label {
-            color: #47596b;
-            font-size: 11px;
-            font-weight: 650;
-        }
-        .stTabs [data-baseweb="tab-list"] {
-            gap: 7px;
-            border-bottom: 1px solid var(--fk-line);
-            padding-bottom: 7px;
-        }
-        .stTabs [data-baseweb="tab"] {
-            height: 40px;
-            padding: 0 15px;
-            border-radius: 9px;
-            background: rgba(255,255,255,.7);
-            color: #5a6b7b;
-            font-size: 12px;
-            font-weight: 650;
-        }
-        .stTabs [aria-selected="true"] {
-            background: var(--fk-brand-soft) !important;
-            color: var(--fk-brand-dark) !important;
-        }
-        .stButton > button, .stDownloadButton > button {
-            border-radius: 10px;
-            min-height: 41px;
-            padding: 0 17px;
-            font-weight: 650;
-            border: 1px solid #dce5ed;
-            transition: transform .15s ease, box-shadow .15s ease;
-        }
-        .stButton > button:hover, .stDownloadButton > button:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(25,54,75,.09);
-            border-color: #a8c9c4;
-        }
-        .stButton > button[kind="primary"] {
-            background: var(--fk-brand);
-            border-color: var(--fk-brand);
-            color: white;
-        }
-        [data-testid="stAlert"] {
-            border-radius: 12px;
-            border: 1px solid rgba(181,145,56,.18);
-        }
-        [data-testid="stVerticalBlockBorderWrapper"] {
-            border-color: var(--fk-line);
-            border-radius: 15px;
-            background: rgba(255,255,255,.78);
-            box-shadow: 0 4px 16px rgba(25,49,69,.025);
-        }
-        [data-testid="stDataFrame"], [data-testid="stTable"] {
-            border: 1px solid var(--fk-line);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-        hr { border-color: var(--fk-line); }
-        a { color: var(--fk-brand-dark); }
-        @media (max-width: 800px) {
-            .block-container { padding: 1.25rem 1rem 2.5rem; }
-            .fk-page-header { padding: 20px 18px; border-radius: 15px; }
-            .fk-heading-row { align-items: flex-start; flex-direction: column; gap: 12px; }
-            .fk-status-pill { align-self: flex-start; }
-            .stTabs [data-baseweb="tab"] { padding: 0 9px; font-size: 11px; }
-        }
-
-
-        /* Cinematic engineering workspace layer */
-        .fk-page-header {
-            min-height: 238px;
-            padding: 34px 38px 32px;
-            border: 1px solid rgba(91,190,180,.22);
+            padding: 20px 26px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(77,196,184,.24);
+            border-radius: 16px;
             background:
-                radial-gradient(ellipse at 78% 8%, rgba(48,196,177,.23), transparent 34%),
-                radial-gradient(ellipse at 12% 105%, rgba(44,111,151,.22), transparent 42%),
-                linear-gradient(112deg, #0b1b2d 0%, #102b40 48%, #0e4d51 100%);
-            box-shadow: 0 18px 42px rgba(7,26,43,.17);
+                radial-gradient(ellipse at 86% 10%, rgba(42,212,193,.19), transparent 38%),
+                linear-gradient(112deg, #0a1929 0%, #0f293d 55%, #0d454a 100%);
+            box-shadow: 0 12px 30px rgba(0,0,0,.22);
         }
         .fk-page-header:before {
             content: "";
             position: absolute;
             inset: 0;
-            opacity: .25;
+            opacity: .20;
             pointer-events: none;
             background-image:
-                linear-gradient(rgba(160,224,220,.10) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(160,224,220,.10) 1px, transparent 1px);
-            background-size: 36px 36px;
-            mask-image: linear-gradient(90deg, black, transparent 85%);
-        }
-        .fk-page-header:after {
-            width: 380px;
-            height: 380px;
-            right: 4%;
-            top: -230px;
-            background: rgba(49,211,184,.14);
-            filter: blur(10px);
-        }
-        .fk-heading-row {
-            align-items: center;
-            padding-right: 390px;
-            min-height: 150px;
+                linear-gradient(rgba(160,224,220,.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(160,224,220,.12) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: linear-gradient(90deg, black, transparent 82%);
         }
         .fk-eyebrow {
-            color: #78ddd0;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #7ee8d9;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
             position: relative;
             z-index: 2;
         }
         .fk-eyebrow-dot {
-            background: #5de2cb;
-            box-shadow: 0 0 0 4px rgba(93,226,203,.14), 0 0 16px rgba(93,226,203,.8);
-            animation: fk-pulse 2s ease-in-out infinite;
+            width: 6px;
+            height: 6px;
+            border-radius: 99px;
+            background: #4ef0d7;
+            box-shadow: 0 0 0 3px rgba(78,240,215,.16), 0 0 12px rgba(78,240,215,.7);
         }
+        .fk-heading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        .fk-heading-copy { max-width: 720px; }
         .fk-page-title {
-            color: #f5fbff;
-            font-size: clamp(29px, 3.3vw, 43px);
-            text-shadow: 0 4px 24px rgba(2,13,24,.22);
+            color: #f6fbff;
+            font-size: clamp(23px, 2.5vw, 31px);
+            line-height: 1.14;
+            letter-spacing: -.035em;
+            font-weight: 760;
+            margin: 0;
         }
         .fk-page-subtitle {
-            color: #bdd0dc;
-            font-size: 14px;
-            max-width: 690px;
-        }
-        .fk-status-pill {
-            border-color: rgba(143,229,215,.34);
-            background: rgba(231,255,249,.10);
-            color: #a1eee0;
-            backdrop-filter: blur(10px);
+            color: #bad0dd;
+            font-size: 13px;
+            line-height: 1.55;
+            margin: 6px 0 0;
         }
         .fk-hero-art {
-            width: 405px;
-            height: 230px;
-            right: 2.2%;
-            top: 4px;
-            filter: drop-shadow(0 14px 24px rgba(0,0,0,.22));
+            flex: 0 0 auto;
+            width: 220px;
+            height: 100px;
+            opacity: .92;
+            pointer-events: none;
         }
-        .fk-hero-mullion { stroke: #a5e9df; stroke-width: 1.7; opacity:.9; }
-        .fk-hero-flow { stroke: #66efd0; filter: drop-shadow(0 0 4px rgba(86,238,207,.7)); }
-        .fk-hero-dot { fill: #c2fff1; filter: drop-shadow(0 0 5px #52ebd0); }
-        .fk-report-card {
-            position: relative;
-            overflow: hidden;
-            border: 1px solid rgba(140,202,198,.28);
-            border-radius: 22px;
-            padding: 21px;
-            min-height: 430px;
-            background:
-                radial-gradient(circle at 90% 2%, rgba(64,185,168,.22), transparent 36%),
-                linear-gradient(145deg, #0d2335, #10394a 68%, #11585a);
-            box-shadow: 0 18px 42px rgba(13,48,63,.18);
-            color: #f3fbff;
-        }
-        .fk-report-topline {
-            display:flex; justify-content:space-between; align-items:center; gap:10px;
-            color:#85dcd0; font-size:9px; font-weight:800; letter-spacing:.14em;
-        }
-        .fk-live-dot {
-            display:inline-block; width:7px; height:7px; border-radius:50%;
-            background:#55edc7; margin-right:7px; box-shadow:0 0 12px #55edc7;
-            animation:fk-pulse 1.4s ease-in-out infinite;
-        }
-        .fk-report-title {
-            font-size:19px; line-height:1.22; font-weight:800; letter-spacing:-.04em;
-            color:#f5fcff; margin:16px 0 5px;
-        }
-        .fk-report-meta { color:#a8c2cd; font-size:10px; margin-bottom:16px; }
-        .fk-report-paper {
-            width:88%; margin:0 auto; padding:16px 17px 14px; border-radius:9px;
-            background:linear-gradient(145deg,#fff,#eef5f7);
-            color:#193148; box-shadow:0 15px 35px rgba(0,0,0,.25);
-            transform:rotate(-1.1deg); animation:fk-paper-float 5s ease-in-out infinite;
-        }
-        .fk-paper-brand { font-size:7px; font-weight:900; letter-spacing:.17em; color:#197c77; }
-        .fk-paper-heading { font-size:12px; font-weight:800; margin:11px 0 3px; color:#20374b; }
-        .fk-paper-copy { font-size:7px; color:#778b99; margin-bottom:9px; }
-        .fk-paper-rule { height:1px; background:#d8e4e9; margin:8px 0; }
-        .fk-paper-chart { display:flex; gap:5px; align-items:flex-end; height:48px;
-            padding:5px 7px; border-radius:5px; background:#f2f7f8; }
-        .fk-paper-bar { flex:1; border-radius:3px 3px 0 0;
-            background:linear-gradient(180deg,#31b49f,#347d98);
-            animation:fk-bars 2.5s ease-in-out infinite alternate; }
-        .fk-paper-bar:nth-child(2) { animation-delay:.25s; }
-        .fk-paper-bar:nth-child(3) { animation-delay:.5s; }
-        .fk-paper-bar:nth-child(4) { animation-delay:.75s; }
-        .fk-paper-bar:nth-child(5) { animation-delay:1s; }
-        .fk-report-status {
-            display:flex; justify-content:space-between; gap:10px; margin-top:16px;
-            padding:10px 12px; border-radius:11px;
-            border:1px solid rgba(154,222,213,.2); background:rgba(225,255,250,.07);
-            font-size:9px; color:#c1d9df;
-        }
-        .fk-report-status strong { color:#8ef0d8; }
-        .fk-workflow {
-            display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
-            gap:12px; margin:6px 0 22px;
-        }
-        .fk-workflow-step {
-            position:relative; display:flex; align-items:center; gap:11px;
-            padding:13px 15px; border:1px solid #e1eaf0; border-radius:14px;
-            background:rgba(255,255,255,.88); box-shadow:0 6px 17px rgba(21,44,65,.04);
-        }
-        .fk-workflow-num {
-            display:flex; align-items:center; justify-content:center; flex:0 0 30px;
-            width:30px; height:30px; border-radius:10px; color:#157b72;
-            background:#e8f6f3; font-size:11px; font-weight:850;
-        }
-        .fk-workflow-label { font-size:11px; font-weight:750; color:#213648; }
-        .fk-workflow-desc { font-size:9px; color:#78899a; margin-top:2px; }
-        .fk-report-small-stat {
-            border:1px solid rgba(166,218,211,.2);
-            border-radius:12px; padding:12px; background:rgba(240,255,252,.06);
-        }
-        .fk-report-small-stat span { display:block; color:#9cbac5; font-size:9px; }
-        .fk-report-small-stat strong {
-            display:block; color:#f1fffb; font-size:16px; margin-top:4px;
-        }
-        @keyframes fk-paper-float {
-            0%,100% { transform:translateY(0) rotate(-1.1deg); }
-            50% { transform:translateY(-7px) rotate(.35deg); }
-        }
-        @keyframes fk-bars {
-            from { opacity:.55; transform:scaleY(.78); transform-origin:bottom; }
-            to { opacity:1; transform:scaleY(1); transform-origin:bottom; }
-        }
-        @media(max-width:800px) {
-            .fk-page-header { min-height:220px; padding:24px 20px; }
-            .fk-heading-row { padding-right:0; }
-            .fk-hero-art { width:260px; height:165px; opacity:.28; right:-4%; top:42px; }
-            .fk-workflow { grid-template-columns:1fr; }
-            .fk-report-card { min-height:360px; }
+        .fk-hero-mullion { stroke: #9ce6dc; stroke-width: 1.5; opacity: .85; }
+        .fk-hero-flow {
+            fill: none;
+            stroke: #56efd5;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 5 8;
+            animation: fk-flow 2.4s linear infinite;
         }
 
-        .fk-page-header { min-height: 188px; }
-        .fk-heading-row { position: relative; z-index: 2; padding-right: 260px; }
-        .fk-hero-art {
-            position: absolute; right: 2.5%; top: 6px; width: 270px;
-            height: 175px; opacity: .98; pointer-events: none;
+        /* Section headings & Notice */
+        .fk-section-heading { margin: 2px 0 12px; }
+        .fk-section-kicker {
+            color: #4bd8c6;
+            font-size: 10px;
+            font-weight: 760;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 3px;
         }
-        .fk-hero-glass { fill: rgba(31,130,127,.07); stroke: #78aaa7; stroke-width: 1.5; }
-        .fk-hero-mullion { stroke: #6c9d9a; stroke-width: 2; opacity: .8; }
-        .fk-hero-flow { fill: none; stroke: #23958c; stroke-width: 2.4;
-            stroke-linecap: round; stroke-dasharray: 5 9; animation: fk-flow 2.4s linear infinite; }
-        .fk-hero-dot { fill: #25a79b; animation: fk-pulse 2s ease-in-out infinite; }
-        .fk-diagram-card {
-            overflow: hidden; border: 1px solid #e0e9ef; border-radius: 16px;
-            background: linear-gradient(135deg,#fff 0%,#fbfdfd 65%,#eff7f6 100%);
-            box-shadow: 0 7px 22px rgba(27,48,68,.045); padding: 17px 18px 14px;
-            margin: 16px 0 20px;
+        .fk-section-title {
+            color: #edf6fb;
+            font-size: 18px;
+            font-weight: 730;
+            letter-spacing: -.02em;
+            margin: 0;
         }
-        .fk-diagram-head { display:flex; align-items:flex-start; justify-content:space-between;
-            gap:14px; margin-bottom:8px; }
-        .fk-diagram-title { color:#203345; font-weight:750; font-size:13px; letter-spacing:-.01em; }
-        .fk-diagram-subtitle { color:#718092; font-size:10px; margin-top:4px; line-height:1.45; }
-        .fk-diagram-tag { flex:0 0 auto; border:1px solid #d8e9e6; color:#22766e;
-            background:#eff8f6; padding:5px 8px; border-radius:99px;
-            font-size:9px; font-weight:750; letter-spacing:.06em; }
-        .fk-diagram-svg { display:block; width:100%; height:auto; max-height:260px; }
-        .fk-diagram-note { color:#83909e; font-size:9px; margin-top:4px; }
-        .fk-svg-label { font: 10px Inter, sans-serif; fill:#607385; }
-        .fk-svg-small { font: 8px Inter, sans-serif; fill:#8796a4; }
-        .fk-svg-strong { font: 11px Inter, sans-serif; fill:#2c4d5c; font-weight:700; }
-        .fk-svg-load { stroke:#27958c; stroke-width:2.3; stroke-linecap:round;
-            stroke-dasharray:7 7; animation: fk-flow 1.8s linear infinite; }
-        .fk-svg-deflection { fill:none; stroke:#e19c43; stroke-width:3;
-            stroke-linecap:round; stroke-dasharray:8 6;
-            animation: fk-draw 2.2s ease-in-out infinite alternate; }
-        .fk-svg-metal { fill:url(#fk-metal-grad); stroke:#478b89; stroke-width:2.5; }
-        .fk-svg-inner { fill:#fbfdfd; stroke:#478b89; stroke-width:1.5; }
-        .fk-svg-highlight { fill:none; stroke:#55aaa0; stroke-width:4;
-            stroke-dasharray:12 8; animation: fk-flow 2.2s linear infinite; }
-        .fk-profile-glow { animation: fk-glow 2.8s ease-in-out infinite; }
-        .fk-diagram-mesh { stroke:#bfd4d6; stroke-width:1; opacity:.6; }
-        .fk-support { fill:#edf3f6; stroke:#6f8595; stroke-width:1.5; }
-        .fk-dimension { fill:none; stroke:#8295a3; stroke-width:1; }
-        @keyframes fk-flow { to { stroke-dashoffset:-48; } }
-        @keyframes fk-pulse { 0%,100% { opacity:.45; } 50% { opacity:1; } }
-        @keyframes fk-glow { 0%,100% { filter:drop-shadow(0 0 1px rgba(40,140,130,.1)); }
-            50% { filter:drop-shadow(0 0 7px rgba(40,140,130,.5)); } }
-        @keyframes fk-draw { from { stroke-dashoffset:32; } to { stroke-dashoffset:0; } }
-        @media (max-width: 800px) {
-            .fk-heading-row { padding-right: 0; }
-            .fk-hero-art { opacity:.18; right:-8%; top:20px; }
-            .fk-diagram-card { padding:13px 12px 10px; }
-            .fk-diagram-tag { display:none; }
+        .fk-section-caption {
+            color: var(--fk-muted);
+            font-size: 12px;
+            margin: 3px 0 0;
+            line-height: 1.5;
         }
-        @media (prefers-reduced-motion: reduce) {
-            .fk-hero-flow, .fk-hero-dot, .fk-svg-load, .fk-svg-deflection,
-            .fk-svg-highlight, .fk-profile-glow { animation:none !important; }
+        .fk-engineering-notice {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            margin: 0 0 14px;
+            border: 1px solid rgba(235,190,98,.26);
+            border-radius: 10px;
+            background: rgba(88,65,28,.24);
+            color: #d6dde2;
+            font-size: 11.5px;
+            line-height: 1.48;
+        }
+        .fk-notice-mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            flex: 0 0 18px;
+            border-radius: 50%;
+            border: 1px solid rgba(242,199,115,.6);
+            color: #f4cc80;
+            font-size: 10.5px;
+            font-weight: 800;
         }
 
-        /* Dark engineering workbench theme */
-        [data-testid="stAppViewContainer"] {
-            background:
-                radial-gradient(ellipse at 78% 0%, rgba(20,133,139,.13), transparent 31%),
-                linear-gradient(135deg,#07121f 0%,#0a1725 53%,#0a1b2a 100%);
-            color:#e4edf4;
+        /* Core Streamlit Widgets */
+        h1, h2, h3 { color: #eef7fb; letter-spacing: -.02em; }
+        p, label, .stMarkdown { color: #dce8ef; }
+        .stCaption, [data-testid="stCaptionContainer"] { color: var(--fk-muted); }
+        hr { border-color: var(--fk-border); }
+        a { color: #67e2d1; }
+
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            border-color: var(--fk-border);
+            border-radius: 14px;
+            background: linear-gradient(155deg, rgba(16,35,51,.94), rgba(11,26,40,.94));
+            box-shadow: 0 8px 22px rgba(0,0,0,.16);
         }
-        [data-testid="stHeader"] {
-            background:rgba(7,18,31,.88);
-            backdrop-filter:blur(14px);
-        }
-        section[data-testid="stSidebar"] {
-            background:linear-gradient(180deg,#071321 0%,#0b1b2a 100%);
-            border-right:1px solid #1c3548;
-        }
-        [data-testid="stSidebarNav"] a { color:#a9c0ce; }
-        [data-testid="stSidebarNav"] a:hover {
-            background:rgba(51,195,177,.12);
-            color:#e5fffa;
-        }
-        [data-testid="stSidebarNav"] a[aria-current="page"] {
-            background:linear-gradient(90deg,rgba(40,183,167,.23),rgba(40,183,167,.08));
-            color:#8cebdc;
-            border-left:2px solid #3bd7c3;
-        }
-        .fk-sidebar-brand { border-bottom-color:#1e3a4d; }
-        .fk-brand-name { color:#edf6fb; }
-        .fk-brand-caption { color:#839cac; }
-        .fk-page-header {
-            border-color:rgba(81,194,182,.24);
-            box-shadow:0 18px 42px rgba(0,0,0,.24);
-        }
-        .fk-section-title { color:#ecf5fa; }
-        .fk-section-caption { color:#9db1bf; }
-        .fk-section-kicker { color:#5dd7c5; }
-        h1,h2,h3 { color:#eaf4f8; }
-        p,label,.stMarkdown { color:#dce8ef; }
-        .stCaption,[data-testid="stCaptionContainer"] { color:#91a7b6; }
         [data-testid="stMetric"] {
-            border:1px solid #203b4f;
-            background:linear-gradient(145deg,rgba(18,39,56,.97),rgba(12,29,44,.97));
-            box-shadow:0 10px 24px rgba(0,0,0,.14);
+            padding: 13px 15px 11px;
+            border: 1px solid var(--fk-border);
+            border-radius: 12px;
+            background: linear-gradient(150deg, rgba(19,42,60,.96), rgba(13,30,45,.96));
+            box-shadow: 0 6px 16px rgba(0,0,0,.14);
+            min-height: 82px;
         }
-        [data-testid="stMetricLabel"] { color:#9eb5c3; }
-        [data-testid="stMetricValue"] { color:#f1fbff; }
+        [data-testid="stMetricLabel"] {
+            color: #96b0c0;
+            font-size: 11px;
+            font-weight: 620;
+        }
+        [data-testid="stMetricValue"] {
+            color: #f3fbff;
+            font-size: 1.38rem;
+            font-weight: 740;
+            letter-spacing: -.03em;
+        }
+        [data-testid="stMetricDelta"] { font-size: 11px; }
+
         div[data-baseweb="input"] > div,
         div[data-baseweb="select"] > div,
         div[data-baseweb="textarea"] > div {
-            border-color:#29475b;
-            background:#102638;
-            color:#edf7fb;
+            border-color: #27465b;
+            border-radius: 9px;
+            background: #0f2436;
+            color: #edf7fb;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+        div[data-baseweb="input"] > div:focus-within,
+        div[data-baseweb="select"] > div:focus-within,
+        div[data-baseweb="textarea"] > div:focus-within {
+            border-color: #36c9b5;
+            box-shadow: 0 0 0 2.5px rgba(42,212,193,.15);
         }
         div[data-baseweb="input"] input,
-        div[data-baseweb="textarea"] textarea {
-            color:#edf7fb !important;
-            caret-color:#63e1d0;
-        }
+        div[data-baseweb="textarea"] textarea,
         div[data-baseweb="select"] div,
-        div[data-baseweb="select"] input { color:#edf7fb !important; }
+        div[data-baseweb="select"] input {
+            color: #edf7fb !important;
+            caret-color: #5ee6d4;
+        }
         [data-testid="stNumberInput"] label,
         [data-testid="stTextInput"] label,
         [data-testid="stSelectbox"] label,
         [data-testid="stCheckbox"] label,
         [data-testid="stTextArea"] label {
-            color:#adc1ce;
+            color: #b1c6d4;
+            font-size: 11.5px;
+            font-weight: 620;
         }
-        [data-baseweb="popover"] { background:#132b3d; color:#edf7fb; }
-        [role="listbox"] { background:#132b3d; }
-        [role="option"] { color:#e4eff5; }
-        .stTabs [data-baseweb="tab-list"] { border-bottom-color:#1d394d; }
+        [data-baseweb="popover"], [role="listbox"] {
+            background: #122a3c;
+            color: #edf7fb;
+        }
+        [role="option"] { color: #e4eff5; }
+
+        .stButton > button, .stDownloadButton > button {
+            border-radius: 10px;
+            min-height: 40px;
+            padding: 0 15px;
+            font-weight: 650;
+            background: #132b3e;
+            color: #e6f3f8;
+            border: 1px solid #28485d;
+            transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+        }
+        .stButton > button:hover, .stDownloadButton > button:hover {
+            transform: translateY(-1px);
+            border-color: #42b5a8;
+            box-shadow: 0 6px 16px rgba(0,0,0,.22);
+        }
+        .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #1bb39e, #127f84);
+            border-color: #3bd8c3;
+            color: #f6fffd;
+            box-shadow: 0 6px 18px rgba(24,168,154,.24);
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 6px;
+            border-bottom: 1px solid var(--fk-border);
+            padding-bottom: 6px;
+        }
         .stTabs [data-baseweb="tab"] {
-            background:rgba(17,39,56,.84);
-            color:#9fb5c3;
-            border:1px solid #1e3b4f;
+            height: 36px;
+            padding: 0 14px;
+            border-radius: 8px;
+            background: rgba(16,37,54,.84);
+            color: #9cb4c3;
+            border: 1px solid var(--fk-border);
+            font-size: 12px;
+            font-weight: 640;
         }
         .stTabs [aria-selected="true"] {
-            background:linear-gradient(135deg,#123d4a,#145c5b) !important;
-            color:#a3f5e6 !important;
-            border-color:#287f7b;
-        }
-        [data-testid="stVerticalBlockBorderWrapper"] {
-            border-color:#203e52;
-            background:linear-gradient(145deg,rgba(17,37,54,.94),rgba(12,28,43,.94));
-            box-shadow:0 10px 24px rgba(0,0,0,.14);
+            background: linear-gradient(135deg, #13424f, #14605e) !important;
+            color: #a9f7e9 !important;
+            border-color: #2f8c86 !important;
         }
         [data-testid="stAlert"] {
-            background:rgba(34,53,69,.88);
-            border-color:#345368;
-            color:#dcebf1;
+            border-radius: 11px;
+            background: rgba(25,46,63,.88);
+            border-color: #2e5066;
+            color: #dcebf2;
         }
-        [data-testid="stAlert"] p { color:#dcebf1; }
-        .stButton > button,.stDownloadButton > button {
-            background:#142c3e;
-            color:#e7f3f7;
-            border-color:#2b4a5e;
+        [data-testid="stAlert"] p { color: #dcebf2; }
+        [data-testid="stDataFrame"], [data-testid="stTable"] {
+            border: 1px solid var(--fk-border);
+            border-radius: 11px;
+            overflow: hidden;
+            background: #0f2436;
         }
-        .stButton > button[kind="primary"] {
-            background:linear-gradient(135deg,#19a996,#117c81);
-            border-color:#36c8b3;
-            color:#f4fffd;
-            box-shadow:0 8px 20px rgba(22,161,149,.22);
+
+        /* Utilization Gauge Bar */
+        .fk-util-wrap {
+            padding: 11px 14px;
+            border: 1px solid var(--fk-border);
+            border-radius: 11px;
+            background: rgba(13,30,45,.88);
+            margin: 6px 0 10px;
         }
-        [data-testid="stDataFrame"],[data-testid="stTable"] {
-            border-color:#29465a;
-            background:#102638;
+        .fk-util-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 7px;
+            font-size: 12px;
         }
-        [data-testid="stDataFrame"] * { color:#e2eef4; }
+        .fk-util-label { color: #dceaf2; font-weight: 660; }
+        .fk-util-badge {
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: 760;
+            letter-spacing: .05em;
+        }
+        .fk-util-pass {
+            background: rgba(52,211,153,.15);
+            color: #6ee7b7;
+            border: 1px solid rgba(52,211,153,.35);
+        }
+        .fk-util-warn {
+            background: rgba(245,158,11,.16);
+            color: #fcd34d;
+            border: 1px solid rgba(245,158,11,.36);
+        }
+        .fk-util-fail {
+            background: rgba(248,113,113,.16);
+            color: #fca5a5;
+            border: 1px solid rgba(248,113,113,.38);
+        }
+        .fk-util-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 99px;
+            background: #173044;
+            overflow: hidden;
+        }
+        .fk-util-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width .25s ease;
+        }
+        .fk-util-sub {
+            color: var(--fk-muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        /* Diagram Cards & Engineering SVGs */
         .fk-diagram-card {
-            border-color:#24475a;
+            overflow: hidden;
+            border: 1px solid #224457;
+            border-radius: 14px;
             background:
-                radial-gradient(ellipse at 92% 0%,rgba(32,143,141,.14),transparent 40%),
-                linear-gradient(145deg,#102638,#0b1d2d 78%);
-            box-shadow:0 14px 32px rgba(0,0,0,.20);
+                radial-gradient(ellipse at 92% 0%, rgba(32,143,141,.13), transparent 42%),
+                linear-gradient(155deg, #0f2436, #0a1b2a 78%);
+            box-shadow: 0 12px 28px rgba(0,0,0,.20);
+            padding: 15px 16px 12px;
+            margin: 12px 0 14px;
         }
-        .fk-diagram-title { color:#e9f7fa; }
-        .fk-diagram-subtitle,.fk-diagram-note { color:#90a9b8; }
+        .fk-diagram-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .fk-diagram-title { color: #ebf7fb; font-weight: 740; font-size: 13px; }
+        .fk-diagram-subtitle { color: var(--fk-muted); font-size: 10.5px; margin-top: 2px; }
         .fk-diagram-tag {
-            color:#8eeadd;
-            background:rgba(35,160,146,.12);
-            border-color:rgba(69,204,187,.25);
+            flex: 0 0 auto;
+            border: 1px solid rgba(69,204,187,.28);
+            color: #8cece0;
+            background: rgba(35,160,146,.13);
+            padding: 4px 8px;
+            border-radius: 99px;
+            font-size: 9px;
+            font-weight: 760;
+            letter-spacing: .06em;
         }
-        .fk-svg-label { fill:#b6cad5; }
-        .fk-svg-small { fill:#829cac; }
-        .fk-svg-strong { fill:#d4eef0; }
-        .fk-support { fill:#172f41; stroke:#91adbd; }
-        .fk-dimension { stroke:#8aa3b2; }
-        .fk-svg-inner { fill:#102638; stroke:#69aca7; }
-        .fk-report-card {
-            box-shadow:0 20px 42px rgba(0,0,0,.24);
+        .fk-diagram-svg { display: block; width: 100%; height: auto; }
+        .fk-diagram-note { color: #7e97a8; font-size: 9.5px; margin-top: 6px; }
+        .fk-svg-label { font: 10.5px Inter, sans-serif; fill: #b8cdd8; }
+        .fk-svg-small { font: 9px Inter, sans-serif; fill: #849eb0; }
+        .fk-svg-strong { font: 11px Inter, sans-serif; fill: #e3f4f7; font-weight: 700; }
+        .fk-svg-load {
+            stroke: #34d6c2;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 6 6;
+            animation: fk-flow 1.8s linear infinite;
         }
-        .fk-report-paper {
-            box-shadow:0 18px 38px rgba(0,0,0,.38);
+        .fk-svg-deflection {
+            fill: none;
+            stroke: #f5a642;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+        }
+        .fk-support { fill: #183448; stroke: #8fb0c2; stroke-width: 1.5; }
+        .fk-dimension { fill: none; stroke: #7fa0b2; stroke-width: 1; }
+
+        /* Report Preview & Workflow */
+        .fk-workflow {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 4px 0 16px;
         }
         .fk-workflow-step {
-            background:linear-gradient(145deg,#112a3c,#0d2031);
-            border-color:#244256;
-            box-shadow:0 8px 22px rgba(0,0,0,.13);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border: 1px solid var(--fk-border);
+            border-radius: 12px;
+            background: linear-gradient(145deg, #102638, #0c1d2d);
         }
-        .fk-workflow-label { color:#e2f0f5; }
-        .fk-workflow-desc { color:#91a9b8; }
+        .fk-workflow-num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 28px;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            color: #7eeadc;
+            background: rgba(42,212,193,.15);
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .fk-workflow-label { font-size: 12px; font-weight: 720; color: #e6f3f8; }
+        .fk-workflow-desc { font-size: 10px; color: var(--fk-muted); margin-top: 1px; }
         .fk-report-small-stat {
-            background:linear-gradient(145deg,#112b3d,#102437);
-            border-color:#26475b;
+            border: 1px solid var(--fk-border);
+            border-radius: 12px;
+            padding: 11px 13px;
+            background: linear-gradient(145deg, #102739, #0c1f30);
         }
-        .fk-report-small-stat span { color:#91acbc; }
-        .fk-report-small-stat strong { color:#eef9fc; }
-        hr { border-color:#203e52; }
-        a { color:#66dccc; }
-        @media(max-width:800px) {
-            .block-container { padding:1rem .75rem 2.4rem; }
-            .fk-page-header { padding:22px 18px; }
+        .fk-report-small-stat span { display: block; color: var(--fk-muted); font-size: 9.5px; }
+        .fk-report-small-stat strong {
+            display: block;
+            color: #eef9fc;
+            font-size: 15px;
+            margin-top: 3px;
         }
-
-        /* Final layout corrections: stable margins, no overlapping badge, complete diagrams */
-        [data-testid="stMainBlockContainer"], .stMainBlockContainer, .block-container {
-            box-sizing:border-box !important;
-            width:100% !important;
-            max-width:1680px !important;
-            margin-left:auto !important;
-            margin-right:auto !important;
-            padding-left:clamp(22px,3vw,52px) !important;
-            padding-right:clamp(22px,3vw,52px) !important;
-            padding-top:2rem !important;
-            padding-bottom:3rem !important;
-        }
-        .fk-page-header {
-            min-height:220px;
-            padding:30px 34px;
-            border-radius:18px;
-            margin-bottom:24px;
-        }
-        .fk-heading-row {
-            display:flex;
-            position:relative;
-            z-index:2;
-            padding-right:0 !important;
-            width:100%;
-            min-height:145px;
-            align-items:center;
-        }
-        .fk-heading-copy {
-            width:58%;
-            max-width:720px;
-            position:relative;
-            z-index:3;
-        }
-        .fk-page-title {
-            font-size:clamp(32px,3.4vw,46px);
-            margin-bottom:8px;
-        }
-        .fk-page-subtitle { max-width:650px; font-size:14px; }
-        .fk-hero-capabilities {
-            display:flex;
-            align-items:center;
-            flex-wrap:wrap;
-            gap:10px;
-            margin-top:18px;
-            color:#85c9c4;
-            font-size:9px;
-            font-weight:800;
-            letter-spacing:.10em;
-        }
-        .fk-hero-capabilities i {
-            width:4px;height:4px;border-radius:50%;
-            background:#49cbb8;box-shadow:0 0 8px rgba(73,203,184,.6);
-        }
-        .fk-status-pill { display:none !important; }
-        .fk-hero-art {
-            width:39%;
-            max-width:440px;
-            height:auto;
-            right:2%;
-            top:50%;
-            transform:translateY(-50%);
-            opacity:1;
-        }
-        .fk-section-visual-stage {
-            min-height:230px;
-            padding:14px 20px 8px;
-            display:flex;
-            flex-direction:column;
-            align-items:center;
-            justify-content:center;
+        .fk-report-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(110,198,192,.28);
+            border-radius: 18px;
+            padding: 18px;
             background:
-                radial-gradient(ellipse at 50% 55%,rgba(62,163,154,.10),transparent 48%),
-                linear-gradient(180deg,rgba(9,25,39,.2),rgba(15,39,54,.38));
-            border:1px solid rgba(102,160,167,.16);
-            border-radius:14px;
+                radial-gradient(circle at 90% 4%, rgba(42,212,193,.20), transparent 38%),
+                linear-gradient(145deg, #0d2234, #103748 68%, #105054);
+            box-shadow: 0 16px 36px rgba(0,0,0,.24);
+            color: #f3fbff;
+            margin-bottom: 12px;
         }
-        .fk-section-dimension {
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            gap:9px;
-            color:#a9c4d0;
-            font-size:11px;
-            letter-spacing:.04em;
+        .fk-report-topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #85dcd0;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: .12em;
         }
-        .fk-section-dimension span {
-            width:90px;height:1px;background:#577f90;
+        .fk-live-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #55edc7;
+            margin-right: 6px;
+            box-shadow: 0 0 10px #55edc7;
         }
-        .fk-section-visual-row {
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            gap:18px;
-            width:100%;
-            min-height:145px;
+        .fk-report-title {
+            font-size: 18px;
+            line-height: 1.24;
+            font-weight: 780;
+            color: #f5fcff;
+            margin: 12px 0 4px;
         }
-        .fk-section-profile {
-            position:relative;
-            width:min(260px,40vw);
-            height:130px;
-            border:var(--fk-wall,8px) solid #75c4bc;
-            border-radius:7px;
-            background:linear-gradient(145deg,#b8e4dd,#4d9094 55%,#2c687c);
-            box-shadow:0 0 0 1px rgba(180,249,239,.24),
-                       0 10px 35px rgba(0,0,0,.25),
-                       0 0 28px rgba(53,194,174,.14);
-            animation:fk-section-breathe 4s ease-in-out infinite;
+        .fk-report-meta { color: #acc6d2; font-size: 11px; margin-bottom: 14px; }
+        .fk-report-paper {
+            width: 90%;
+            margin: 0 auto;
+            padding: 14px 16px;
+            border-radius: 8px;
+            background: linear-gradient(145deg, #ffffff, #eef5f8);
+            color: #162b3f;
+            box-shadow: 0 14px 32px rgba(0,0,0,.32);
         }
-        .fk-section-profile:not(.fk-section-hollow) {
-            border:1px solid #a3e5d9;
-            border-radius:5px;
+        .fk-paper-brand {
+            font-size: 7.5px; font-weight: 900; letter-spacing: .16em; color: #13827b;
         }
-        .fk-section-hollow { background:#75c4bc; }
-        .fk-section-void {
-            position:absolute;
-            inset:var(--fk-wall);
-            border-radius:2px;
-            background:linear-gradient(145deg,#0c2334,#102d40);
-            box-shadow:inset 0 0 22px rgba(0,0,0,.28);
+        .fk-paper-heading { font-size: 12px; font-weight: 800; margin: 8px 0 2px; color: #152b3f; }
+        .fk-paper-copy { font-size: 8px; color: #5b7183; margin-bottom: 8px; }
+        .fk-paper-rule { height: 1px; background: #d6e2e8; margin: 7px 0; }
+        .fk-report-status {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(154,222,213,.2);
+            background: rgba(225,255,250,.07);
+            font-size: 10px;
+            color: #c7dfe5;
         }
-        .fk-section-height-dim,.fk-section-thickness {
-            display:flex;align-items:center;gap:7px;
-            color:#a9c4d0;font-size:10px;white-space:nowrap;
+        .fk-report-status strong { color: #8ef0d8; }
+        .fk-checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 12.5px;
+            color: #d6e6ef;
+            padding: 3px 0;
         }
-        .fk-section-height-dim span {
-            height:104px;width:1px;background:#577f90;display:block;
-        }
-        .fk-section-thickness { flex-direction:column; }
-        .fk-section-thickness i {
-            width:34px;height:8px;border-radius:3px;
-            background:#80c9bf;box-shadow:0 0 14px rgba(75,212,188,.32);
-        }
-        .fk-section-type-label {
-            display:flex;align-items:center;gap:8px;
-            color:#91b0bd;font-size:9px;font-weight:700;letter-spacing:.08em;
-            text-transform:uppercase;margin-top:8px;
-        }
-        .fk-section-type-label .fk-live-dot {
-            width:6px;height:6px;border-radius:50%;background:#5de2cb;
-            box-shadow:0 0 10px #5de2cb;
-        }
-        @keyframes fk-section-breathe {
-            0%,100% { box-shadow:0 0 0 1px rgba(180,249,239,.2),
-                0 10px 35px rgba(0,0,0,.25),0 0 18px rgba(53,194,174,.10); }
-            50% { box-shadow:0 0 0 1px rgba(180,249,239,.36),
-                0 12px 38px rgba(0,0,0,.27),0 0 32px rgba(53,194,174,.25); }
-        }
-        @media(max-width:900px) {
-            [data-testid="stMainBlockContainer"],.stMainBlockContainer,.block-container {
-                padding-left:18px !important;padding-right:18px !important;
-            }
-            .fk-page-header { min-height:230px;padding:24px 22px; }
-            .fk-heading-row { min-height:160px; }
-            .fk-heading-copy { width:72%; }
-            .fk-page-title { font-size:32px; }
-            .fk-hero-art { width:38%;right:0;opacity:.52; }
-        }
-        @media(max-width:600px) {
-            .fk-page-header { padding:21px 18px; }
-            .fk-heading-copy { width:100%; }
-            .fk-page-title { font-size:29px; }
-            .fk-page-subtitle { max-width:100%;font-size:12px; }
-            .fk-hero-art { width:55%;right:-8%;top:auto;bottom:-8px;transform:none;opacity:.19; }
-            .fk-hero-capabilities { max-width:90%;font-size:8px; }
-            .fk-section-profile { width:180px;height:100px; }
-            .fk-section-visual-row { gap:9px; }
-            .fk-section-height-dim,.fk-section-thickness { font-size:8px; }
-            .fk-section-height-dim span { height:82px; }
-        }
+        .fk-checklist-star { color: #36d5c1; font-size: 14px; }
 
-        @media(max-width:600px) {
-            .stTabs [data-baseweb="tab-list"] {
-                display:flex !important;
-                flex-wrap:wrap !important;
-                overflow:visible !important;
-                width:100% !important;
-                height:auto !important;
-                gap:6px !important;
-            }
-            .stTabs [data-baseweb="tab"] {
-                flex:1 1 calc(50% - 6px) !important;
-                min-width:0 !important;
-                max-width:none !important;
-                height:auto !important;
-                min-height:40px;
-                padding:8px 6px !important;
-                white-space:normal !important;
-                text-align:center !important;
-                justify-content:center !important;
-                line-height:1.25 !important;
-            }
+        @keyframes fk-flow { to { stroke-dashoffset: -48; } }
+        @media (max-width: 800px) {
+            .fk-page-header { padding: 16px 18px; }
+            .fk-hero-art { display: none; }
+            .fk-workflow { grid-template-columns: 1fr; }
+            .fk-diagram-tag { display: none; }
         }
-
-        /* Wrap-safe radio navigation used by the main calculator workspace */
-        [data-testid="stRadio"] { margin:0 0 13px; }
-        [data-testid="stRadio"] div[role="radiogroup"] {
-            display:flex !important;
-            flex-direction:row !important;
-            flex-wrap:wrap !important;
-            align-items:stretch !important;
-            gap:8px !important;
-            width:100% !important;
-        }
-        [data-testid="stRadio"] div[role="radiogroup"] label {
-            display:flex !important;
-            flex:0 0 auto !important;
-            align-items:center !important;
-            justify-content:center !important;
-            min-height:42px;
-            margin:0 !important;
-            padding:8px 15px !important;
-            border:1px solid #29485b;
-            border-radius:10px;
-            background:linear-gradient(145deg,#102638,#0d2030);
-            color:#a9c0ce !important;
-            transition:background .16s ease,border-color .16s ease,transform .16s ease;
-        }
-        [data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
-            border-color:#35bdaa;
-            background:linear-gradient(135deg,#15545b,#123a4b);
-            color:#d8fff7 !important;
-            box-shadow:0 5px 18px rgba(26,176,158,.12);
-        }
-        [data-testid="stRadio"] div[role="radiogroup"] label:hover {
-            border-color:#4f918f;
-            transform:translateY(-1px);
-        }
-        @media(max-width:600px) {
-            [data-testid="stRadio"] div[role="radiogroup"] label {
-                flex:1 1 calc(50% - 8px) !important;
-                min-width:0 !important;
-                max-width:calc(50% - 4px) !important;
-                padding:8px 7px !important;
-                white-space:normal !important;
-                text-align:center;
-            }
-            [data-testid="stRadio"] div[role="radiogroup"] label p {
-                font-size:11px !important;
-                line-height:1.25 !important;
-                text-align:center !important;
-                margin:0 !important;
-            }
-        }
-        .fk-engineering-notice {
-            display:flex;align-items:center;gap:11px;
-            padding:11px 15px;margin:0 0 17px;
-            border:1px solid rgba(207,168,91,.25);
-            border-radius:11px;
-            background:linear-gradient(100deg,rgba(91,69,34,.32),rgba(64,51,33,.22));
-            color:#c8d2d5;font-size:11px;line-height:1.55;
-        }
-        .fk-notice-mark {
-            display:flex;align-items:center;justify-content:center;
-            width:19px;height:19px;flex:0 0 19px;border-radius:50%;
-            border:1px solid rgba(235,196,126,.6);color:#f0c77c;
-            font-size:11px;font-weight:800;
+        @media (prefers-reduced-motion: reduce) {
+            .fk-hero-flow, .fk-svg-load { animation: none !important; }
         }
         </style>
         """,
@@ -934,7 +612,7 @@ def apply_app_theme() -> None:
             <div class="fk-monogram">FK</div>
             <div>
                 <div class="fk-brand-name">FacadeKit</div>
-                <div class="fk-brand-caption">Facade engineering workspace</div>
+                <div class="fk-brand-caption">Facade engineering workbench</div>
             </div>
         </div>
         """,
@@ -943,7 +621,7 @@ def apply_app_theme() -> None:
 
 
 def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WORKSPACE") -> None:
-    """Render a balanced facade banner without a floating status badge."""
+    """Render a compact, precision-instrument banner for each page."""
     st.markdown(
         f"""
         <div class="fk-page-header">
@@ -952,44 +630,26 @@ def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WO
                 <div class="fk-heading-copy">
                     <h1 class="fk-page-title">{escape(title)}</h1>
                     <p class="fk-page-subtitle">{escape(subtitle)}</p>
-                    <div class="fk-hero-capabilities">
-                        <span>WIND ACTIONS</span><i></i><span>MEMBER ANALYSIS</span>
-                        <i></i><span>SECTION PROPERTIES</span>
-                    </div>
                 </div>
+                <svg class="fk-hero-art" viewBox="0 0 260 118" role="img"
+                     aria-label="Curtain wall elevation with airflow lines">
+                    <defs>
+                        <linearGradient id="fk-hero-pane" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#a8f0e6" stop-opacity=".35"/>
+                            <stop offset="1" stop-color="#1c616d" stop-opacity=".22"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M84 12 L242 4 L242 104 L84 114 Z"
+                          fill="url(#fk-hero-pane)" stroke="#62cfc1" stroke-width="1.6"/>
+                    <path class="fk-hero-mullion"
+                          d="M124 10 V111 M164 8 V109 M204 6 V106
+                             M84 46 L242 38 M84 80 L242 72"/>
+                    <path class="fk-hero-flow"
+                          d="M6 28 C30 16 52 22 76 34
+                             M4 60 C30 48 54 54 76 66
+                             M8 92 C32 80 54 86 76 98"/>
+                </svg>
             </div>
-            <svg class="fk-hero-art" viewBox="0 0 420 230" role="img"
-                 aria-label="Architectural curtain wall with animated airflow">
-                <defs>
-                    <linearGradient id="fk-hero-pane" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color="#d7f5ef" stop-opacity=".95"/>
-                        <stop offset=".55" stop-color="#8fc9c9" stop-opacity=".65"/>
-                        <stop offset="1" stop-color="#2e737f" stop-opacity=".55"/>
-                    </linearGradient>
-                    <linearGradient id="fk-hero-edge" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#9af4df"/>
-                        <stop offset="1" stop-color="#3d9caa"/>
-                    </linearGradient>
-                </defs>
-                <path d="M132 26 L365 7 L365 190 L132 212 Z"
-                      fill="url(#fk-hero-pane)" stroke="url(#fk-hero-edge)" stroke-width="2.4"/>
-                <path class="fk-hero-mullion"
-                      d="M190 21 V207 M248 16 V201 M306 11 V196
-                         M132 72 L365 54 M132 119 L365 100 M132 165 L365 146"/>
-                <path class="fk-hero-flow"
-                      d="M8 46 C44 23 79 31 118 52
-                         M4 87 C43 64 81 73 119 94
-                         M10 130 C47 108 80 117 119 139
-                         M12 174 C49 152 82 159 120 181"/>
-                <path class="fk-hero-flow"
-                      d="M374 44 C394 31 405 35 417 41
-                         M376 158 C395 145 406 148 418 155"/>
-                <circle class="fk-hero-dot" cx="119" cy="52" r="4"/>
-                <circle class="fk-hero-dot" cx="119" cy="94" r="4" style="animation-delay:.4s"/>
-                <circle class="fk-hero-dot" cx="119" cy="139" r="4" style="animation-delay:.8s"/>
-                <circle class="fk-hero-dot" cx="120" cy="181" r="4" style="animation-delay:1.2s"/>
-                <path d="M132 212 L365 190" stroke="#a8fff0" stroke-width="5" opacity=".4"/>
-            </svg>
         </div>
         """,
         unsafe_allow_html=True,
@@ -1001,76 +661,148 @@ def render_section_heading(title: str, subtitle: str = "", kicker: str = "CALCUL
     st.markdown(
         f"""
         <div class="fk-section-heading">
-            <div class="fk-section-kicker">{kicker}</div>
-            <h2 class="fk-section-title">{title}</h2>
-            <p class="fk-section-caption">{subtitle}</p>
+            <div class="fk-section-kicker">{escape(kicker)}</div>
+            <h2 class="fk-section-title">{escape(title)}</h2>
+            <p class="fk-section-caption">{escape(subtitle)}</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
+def render_engineering_notice(message: str) -> None:
+    """Render a compact engineering caution banner."""
+    st.html(
+        f"""
+        <div class="fk-engineering-notice">
+            <span class="fk-notice-mark">!</span>
+            <span>{escape(message)}</span>
+        </div>
+        """
+    )
 
-def _diagram_card(title: str, subtitle: str, svg: str, tag: str = "ENGINEERING SCHEMATIC") -> None:
-    """Render a labelled SVG diagram inside a responsive visual card."""
-    html = f"""
-    <div class="fk-diagram-card">
-        <div class="fk-diagram-head">
-            <div>
-                <div class="fk-diagram-title">{escape(title)}</div>
-                <div class="fk-diagram-subtitle">{escape(subtitle)}</div>
+
+def render_utilization_bar(
+    label: str,
+    utilization_pct: float,
+    detail: str,
+    passes: bool,
+) -> None:
+    """Render a colour-coded engineering utilization progress bar."""
+    pct = max(0.0, float(utilization_pct))
+    width_pct = min(100.0, pct)
+    if not passes or pct > 100.0:
+        badge_cls, badge_txt, fill_bg = (
+            "fk-util-fail",
+            f"EXCEEDS · {pct:.1f}%",
+            "linear-gradient(90deg, #f87171, #ef4444)",
+        )
+    elif pct >= 85.0:
+        badge_cls, badge_txt, fill_bg = (
+            "fk-util-warn",
+            f"NEAR LIMIT · {pct:.1f}%",
+            "linear-gradient(90deg, #f59e0b, #fbbf24)",
+        )
+    else:
+        badge_cls, badge_txt, fill_bg = (
+            "fk-util-pass",
+            f"PASS · {pct:.1f}%",
+            "linear-gradient(90deg, #1bb39e, #34d399)",
+        )
+    st.html(
+        f"""
+        <div class="fk-util-wrap">
+            <div class="fk-util-head">
+                <span class="fk-util-label">{escape(label)}</span>
+                <span class="fk-util-badge {badge_cls}">{badge_txt}</span>
             </div>
-            <div class="fk-diagram-tag">{escape(tag)}</div>
+            <div class="fk-util-track">
+                <div class="fk-util-fill"
+                     style="width:{width_pct:.1f}%;background:{fill_bg};"></div>
+            </div>
+            <div class="fk-util-sub">{escape(detail)}</div>
         </div>
-        {svg}
-        <div class="fk-diagram-note">
-            Illustrative diagram only — not to scale and not a substitute for
-            the numerical calculation.
-        </div>
-    </div>
-    """
-    st.html(html)
+        """
+    )
 
 
-def render_wind_facade_visual(net_pressure_pa: float) -> None:
-    """Show a facade elevation with animated directional wind-flow cues."""
-    direction = "INWARD PRESSURE" if net_pressure_pa >= 0 else "OUTWARD SUCTION"
-    if net_pressure_pa >= 0:
+def _diagram_card(
+    title: str,
+    subtitle: str,
+    svg: str,
+    tag: str = "ENGINEERING DIAGRAM",
+    note: str = "Computed from active inputs — independently verify before design use.",
+) -> None:
+    """Render a labelled SVG diagram inside a dark engineering card."""
+    st.html(
+        f"""
+        <div class="fk-diagram-card">
+            <div class="fk-diagram-head">
+                <div>
+                    <div class="fk-diagram-title">{escape(title)}</div>
+                    <div class="fk-diagram-subtitle">{escape(subtitle)}</div>
+                </div>
+                <div class="fk-diagram-tag">{escape(tag)}</div>
+            </div>
+            {svg}
+            <div class="fk-diagram-note">{escape(note)}</div>
+        </div>
+        """
+    )
+
+
+def render_wind_facade_visual(
+    net_pressure_pa: float,
+    tributary_width_m: float | None = None,
+    line_load_kn_m: float | None = None,
+) -> None:
+    """Show a dark-harmonized facade elevation with directional wind-flow cues."""
+    inward = net_pressure_pa >= 0
+    direction = "INWARD PRESSURE (+)" if inward else "OUTWARD SUCTION (-)"
+    accent = "#34d6c2" if inward else "#f59e0b"
+    if inward:
         arrows = "".join(
-            f'<path class="fk-svg-load" d="M{30+i*4} {y} H292" marker-end="url(#fk-wind-arrow)"/>'
-            for i, y in enumerate((65, 105, 145))
+            f'<path class="fk-svg-load" style="stroke:{accent}" '
+            f'd="M{34 + i * 4} {y} H294" marker-end="url(#fk-wind-arrow)"/>'
+            for i, y in enumerate((58, 98, 138))
         )
     else:
         arrows = "".join(
-            f'<path class="fk-svg-load" d="M292 {y} H30" marker-end="url(#fk-wind-arrow)"/>'
-            for y in (65, 105, 145)
+            f'<path class="fk-svg-load" style="stroke:{accent}" '
+            f'd="M294 {y} H34" marker-end="url(#fk-wind-arrow)"/>'
+            for y in (58, 98, 138)
         )
+    trib_text = (
+        f"Tributary width: {tributary_width_m:.2f} m · Line load: {line_load_kn_m:,.3f} kN/m"
+        if tributary_width_m is not None and line_load_kn_m is not None
+        else "Glazing + mullion elevation"
+    )
     svg = f"""
-    <svg class="fk-diagram-svg" viewBox="0 0 720 210" role="img"
+    <svg class="fk-diagram-svg" viewBox="0 0 720 198" role="img"
          aria-label="Facade elevation with {direction.lower()} arrows">
       <defs>
         <linearGradient id="fk-wind-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#e7f2f3"/><stop offset="1" stop-color="#cfe3e5"/>
+          <stop offset="0" stop-color="#194257"/><stop offset="1" stop-color="#102a3d"/>
         </linearGradient>
         <marker id="fk-wind-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3"
-                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#27958c"
-                stroke-width="1.3"/></marker>
+                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="{accent}"
+                stroke-width="1.4"/></marker>
       </defs>
-      <rect x="330" y="24" width="300" height="158" rx="5" fill="url(#fk-wind-glass)"
-            stroke="#6a999b" stroke-width="2"/>
-      <path d="M405 24 V182 M480 24 V182 M555 24 V182 M330 77 H630 M330 129 H630"
-            class="fk-diagram-mesh" stroke="#6a999b" stroke-width="2"/>
-      <path d="M330 24 H630 V182 H330 Z" fill="none" stroke="#6a999b" stroke-width="3"/>
+      <rect x="330" y="22" width="320" height="146" rx="5" fill="url(#fk-wind-glass)"
+            stroke="#4e8a9c" stroke-width="2"/>
+      <rect x="450" y="22" width="80" height="146" fill="rgba(42,212,193,.12)"
+            stroke="#34d6c2" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <path d="M410 22 V168 M490 22 V168 M570 22 V168 M330 71 H650 M330 120 H650"
+            stroke="#3e6d82" stroke-width="1.6"/>
       {arrows}
-      <path d="M46 28 L46 18 H276" stroke="#b8c8d0" stroke-width="1.2" fill="none"/>
-      <text x="50" y="14" class="fk-svg-strong">{direction}</text>
-      <text x="50" y="187" class="fk-svg-label">Net pressure: {net_pressure_pa:,.1f} Pa</text>
-      <text x="480" y="202" text-anchor="middle" class="fk-svg-small">GLAZING + MULLION GRID</text>
+      <text x="38" y="26" class="fk-svg-strong" fill="{accent}">{direction}</text>
+      <text x="38" y="178" class="fk-svg-label">Net pressure: {net_pressure_pa:,.1f} Pa</text>
+      <text x="490" y="186" text-anchor="middle" class="fk-svg-small">{escape(trib_text)}</text>
     </svg>
     """
     _diagram_card(
-        "Facade wind-action illustration",
-        "Animated arrows indicate the sign of the calculated net facade pressure.",
+        "Facade wind-action schematic",
+        "Shaded band marks one mullion tributary strip; arrows show net pressure sign.",
         svg,
         direction,
     )
@@ -1082,54 +814,229 @@ def render_section_visual(
     height_mm: float,
     thickness_mm: float,
     label: str = "SECTION IDEALISATION",
+    flange_mm: float | None = None,
+    web_mm: float | None = None,
 ) -> None:
-    """Render a responsive CSS cross-section that is not dependent on SVG support."""
-    width = max(float(width_mm), 0.1)
-    height = max(float(height_mm), 0.1)
-    thickness = max(float(thickness_mm), 0.0)
-    hollow = "RHS" in shape or "hollow" in shape.lower()
-    wall_px = max(7, min(24, 7 + thickness * 1.4))
-    profile_class = "fk-section-profile fk-section-hollow" if hollow else "fk-section-profile"
-    inner = '<div class="fk-section-void"></div>' if hollow else ""
-    html = f"""
-    <div class="fk-diagram-card">
-        <div class="fk-diagram-head">
-            <div>
-                <div class="fk-diagram-title">Section geometry</div>
-                <div class="fk-diagram-subtitle">
-                    Cross-section visual is linked to the dimensions entered above.
-                </div>
-            </div>
-            <div class="fk-diagram-tag">LIVE SECTION VIEW</div>
-        </div>
-        <div class="fk-section-visual-stage">
-            <div class="fk-section-dimension fk-section-dim-top">
-                <span></span><b>W {width:g} mm</b><span></span>
-            </div>
-            <div class="fk-section-visual-row">
-                <div class="fk-section-height-dim">
-                    <span></span><b>H {height:g} mm</b>
-                </div>
-                <div class="{profile_class}" style="--fk-wall:{wall_px}px">
-                    {inner}
-                </div>
-                <div class="fk-section-thickness">
-                    <i></i>
-                    <b>t {thickness:g} mm</b>
-                </div>
-            </div>
-            <div class="fk-section-type-label">
-                <span class="fk-live-dot"></span>
-                {escape(shape)} · {escape(label)}
-            </div>
-        </div>
-        <div class="fk-diagram-note">
-            Illustrative geometry only — confirm dimensions and section
-            idealisation before design use.
-        </div>
-    </div>
+    """Render a true-to-scale proportional SVG cross-section with centroid axes."""
+    w = max(float(width_mm), 0.1)
+    h = max(float(height_mm), 0.1)
+    t = max(float(thickness_mm), 0.1)
+    tf = max(float(flange_mm if flange_mm is not None else t), 0.1)
+    tw = max(float(web_mm if web_mm is not None else t), 0.1)
+
+    max_draw_w, max_draw_h = 240.0, 140.0
+    scale = min(max_draw_w / w, max_draw_h / h)
+    dw, dh = w * scale, h * scale
+    cx, cy = 360.0, 108.0
+    x0, y0 = cx - dw / 2.0, cy - dh / 2.0
+    shape_low = shape.lower()
+
+    if "i-section" in shape_low:
+        ft_px = max(3.0, min(dh * 0.42, tf * scale))
+        wt_px = max(3.0, min(dw * 0.85, tw * scale))
+        wx = cx - wt_px / 2.0
+        body_svg = (
+            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{dw:.1f}" height="{ft_px:.1f}" '
+            'fill="url(#fk-sec-metal)" stroke="#7ce6d7" stroke-width="1.4"/>'
+            f'<rect x="{x0:.1f}" y="{y0 + dh - ft_px:.1f}" width="{dw:.1f}" '
+            f'height="{ft_px:.1f}" fill="url(#fk-sec-metal)" stroke="#7ce6d7" stroke-width="1.4"/>'
+            f'<rect x="{wx:.1f}" y="{y0 + ft_px:.1f}" width="{wt_px:.1f}" '
+            f'height="{dh - 2 * ft_px:.1f}" fill="url(#fk-sec-metal)" '
+            'stroke="#7ce6d7" stroke-width="1.4"/>'
+        )
+        dim_detail = f"tf {tf:g} mm · tw {tw:g} mm"
+    elif "c-channel" in shape_low:
+        ft_px = max(3.0, min(dh * 0.42, tf * scale))
+        wt_px = max(3.0, min(dw * 0.85, tw * scale))
+        body_svg = (
+            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{dw:.1f}" height="{ft_px:.1f}" '
+            'fill="url(#fk-sec-metal)" stroke="#7ce6d7" stroke-width="1.4"/>'
+            f'<rect x="{x0:.1f}" y="{y0 + dh - ft_px:.1f}" width="{dw:.1f}" '
+            f'height="{ft_px:.1f}" fill="url(#fk-sec-metal)" stroke="#7ce6d7" stroke-width="1.4"/>'
+            f'<rect x="{x0:.1f}" y="{y0 + ft_px:.1f}" width="{wt_px:.1f}" '
+            f'height="{dh - 2 * ft_px:.1f}" fill="url(#fk-sec-metal)" '
+            'stroke="#7ce6d7" stroke-width="1.4"/>'
+        )
+        dim_detail = f"tf {tf:g} mm · tw {tw:g} mm"
+    elif "rhs" in shape_low or "hollow" in shape_low:
+        t_px = max(2.5, min(min(dw, dh) * 0.42, t * scale))
+        body_svg = (
+            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{dw:.1f}" height="{dh:.1f}" rx="2" '
+            'fill="url(#fk-sec-metal)" stroke="#7ce6d7" stroke-width="1.5"/>'
+            f'<rect x="{x0 + t_px:.1f}" y="{y0 + t_px:.1f}" '
+            f'width="{max(2.0, dw - 2 * t_px):.1f}" height="{max(2.0, dh - 2 * t_px):.1f}" '
+            'fill="#0c1f30" stroke="#5aa9a5" stroke-width="1.1"/>'
+        )
+        dim_detail = f"t {t:g} mm"
+    else:
+        body_svg = (
+            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{dw:.1f}" height="{dh:.1f}" rx="2" '
+            'fill="url(#fk-sec-metal)" stroke="#7ce6d7" stroke-width="1.5"/>'
+        )
+        dim_detail = "Solid"
+
+    svg = f"""
+    <svg class="fk-diagram-svg" viewBox="0 0 720 218" role="img"
+         aria-label="Proportional cross-section for {escape(shape)}">
+      <defs>
+        <linearGradient id="fk-sec-metal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3ba8a0"/>
+          <stop offset="1" stop-color="#1e6274"/>
+        </linearGradient>
+      </defs>
+      <line x1="170" y1="{cy:.1f}" x2="550" y2="{cy:.1f}"
+            stroke="#365c72" stroke-width="1" stroke-dasharray="5 4"/>
+      <line x1="{cx:.1f}" y1="22" x2="{cx:.1f}" y2="196"
+            stroke="#365c72" stroke-width="1" stroke-dasharray="5 4"/>
+      {body_svg}
+      <circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" fill="#f5b942"/>
+      <text x="{x0 + dw + 14:.1f}" y="{cy + 4:.1f}" class="fk-svg-label">H = {h:g} mm</text>
+      <text x="{cx:.1f}" y="{y0 - 10:.1f}" text-anchor="middle" class="fk-svg-label">
+        W = {w:g} mm
+      </text>
+      <text x="556" y="{cy + 3:.1f}" class="fk-svg-small">x-axis</text>
+      <text x="{cx + 6:.1f}" y="26" class="fk-svg-small">y-axis</text>
+      <text x="360" y="210" text-anchor="middle" class="fk-svg-small">
+        {escape(shape)} · {escape(dim_detail)} · {escape(label)}
+      </text>
+    </svg>
     """
-    st.html(html)
+    _diagram_card(
+        "True-to-scale cross-section",
+        "Drawn proportionally to entered width, height, and thickness with centroidal axes.",
+        svg,
+        "PROPORTIONAL SVG",
+        note="Corner fillets and extrusion tolerances are omitted in the idealised geometry.",
+    )
+
+
+def render_beam_diagrams(
+    profile: BeamProfile,
+    span_m: float,
+    model: str,
+    udl_kn_m: float = 0.0,
+    point_load_kn: float = 0.0,
+    point_load_pos_m: float | None = None,
+) -> None:
+    """Render true analytical Shear (SFD), Moment (BMD), and Deflection SVG plots."""
+    xs = profile.x_m
+    vs = [v / 1_000.0 for v in profile.shear_n]
+    ms = [m / 1_000.0 for m in profile.moment_nm]
+    ws = [w * 1_000.0 for w in profile.deflection_m]
+
+    x_left, x_right = 76.0, 672.0
+    plot_w = x_right - x_left
+
+    def sx(x: float) -> float:
+        return x_left + (x / span_m) * plot_w if span_m > 0 else x_left
+
+    def build_panel(
+        values: list[float],
+        y_top: float,
+        height: float,
+        title: str,
+        unit: str,
+        stroke: str,
+        fill: str,
+        invert: bool = False,
+    ) -> str:
+        v_max = max((abs(v) for v in values), default=0.0)
+        y_mid = y_top + height / 2.0
+        if v_max == 0.0:
+            y_zero = y_mid
+            pts = [(sx(x), y_zero) for x in xs]
+        else:
+            if all(v >= -1e-12 for v in values):
+                y_zero = y_top + 10.0 if invert else y_top + height - 10.0
+                usable = height - 20.0
+                pts = [
+                    (
+                        sx(x),
+                        y_zero + (v / v_max) * usable
+                        if invert
+                        else y_zero - (v / v_max) * usable,
+                    )
+                    for x, v in zip(xs, values, strict=True)
+                ]
+            elif all(v <= 1e-12 for v in values):
+                y_zero = y_top + 10.0
+                usable = height - 20.0
+                pts = [
+                    (sx(x), y_zero + (abs(v) / v_max) * usable)
+                    for x, v in zip(xs, values, strict=True)
+                ]
+            else:
+                y_zero = y_mid
+                usable = (height / 2.0) - 10.0
+                pts = [
+                    (sx(x), y_zero - (v / v_max) * usable)
+                    for x, v in zip(xs, values, strict=True)
+                ]
+
+        poly_pts = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+        area_pts = f"{x_left:.1f},{y_zero:.1f} {poly_pts} {x_right:.1f},{y_zero:.1f}"
+
+        peak_idx = max(range(len(values)), key=lambda i: abs(values[i]))
+        peak_x, peak_y = pts[peak_idx]
+        peak_val = values[peak_idx]
+        peak_x_m = xs[peak_idx]
+        label_y = peak_y - 7 if peak_y > y_top + 18 else peak_y + 13
+        label_anchor = "middle"
+        if peak_x > x_right - 70:
+            label_anchor = "end"
+        elif peak_x < x_left + 70:
+            label_anchor = "start"
+
+        return (
+            f'<rect x="{x_left:.1f}" y="{y_top:.1f}" width="{plot_w:.1f}" height="{height:.1f}" '
+            'rx="6" fill="rgba(7,17,28,.55)" stroke="#1d394d" stroke-width="1"/>'
+            f'<line x1="{x_left:.1f}" y1="{y_zero:.1f}" x2="{x_right:.1f}" y2="{y_zero:.1f}" '
+            'stroke="#385b70" stroke-width="1" stroke-dasharray="4 3"/>'
+            f'<polygon points="{area_pts}" fill="{fill}"/>'
+            f'<polyline points="{poly_pts}" fill="none" stroke="{stroke}" stroke-width="2.2"/>'
+            f'<circle cx="{peak_x:.1f}" cy="{peak_y:.1f}" r="3.5" fill="{stroke}"/>'
+            f'<text x="{x_left - 8:.1f}" y="{y_top + 15:.1f}" text-anchor="end" '
+            f'class="fk-svg-strong">{escape(title)}</text>'
+            f'<text x="{x_left - 8:.1f}" y="{y_top + 28:.1f}" text-anchor="end" '
+            f'class="fk-svg-small">({escape(unit)})</text>'
+            f'<text x="{peak_x:.1f}" y="{label_y:.1f}" text-anchor="{label_anchor}" '
+            f'class="fk-svg-small" fill="{stroke}">'
+            f'Peak {peak_val:+.2f} {escape(unit)} @ {peak_x_m:.2f} m</text>'
+        )
+
+    sfd = build_panel(vs, 16, 78, "Shear V", "kN", "#34d6c2", "rgba(52,214,194,.16)")
+    bmd = build_panel(ms, 106, 78, "Moment M", "kN·m", "#60a5fa", "rgba(96,165,250,.17)")
+    defl = build_panel(
+        ws, 196, 78, "Deflect δ", "mm", "#f5a642", "rgba(245,166,66,.16)", invert=True
+    )
+
+    pt_marker = ""
+    if point_load_kn > 0 and point_load_pos_m is not None:
+        px = sx(point_load_pos_m)
+        pt_marker = (
+            f'<line x1="{px:.1f}" y1="16" x2="{px:.1f}" y2="274" '
+            'stroke="rgba(248,113,113,.45)" stroke-width="1.2" stroke-dasharray="3 3"/>'
+        )
+
+    svg = f"""
+    <svg class="fk-diagram-svg" viewBox="0 0 700 296" role="img"
+         aria-label="Analytical shear, bending moment, and deflection diagrams">
+      {sfd}{bmd}{defl}{pt_marker}
+      <text x="{x_left:.1f}" y="290" class="fk-svg-small">x = 0.00 m</text>
+      <text x="{(x_left + x_right) / 2:.1f}" y="290" text-anchor="middle" class="fk-svg-small">
+        {escape(model)} · L = {span_m:g} m · UDL = {udl_kn_m:g} kN/m · P = {point_load_kn:g} kN
+      </text>
+      <text x="{x_right:.1f}" y="290" text-anchor="end" class="fk-svg-small">
+        x = {span_m:g} m
+      </text>
+    </svg>
+    """
+    _diagram_card(
+        "Analytical SFD · BMD · Deflection diagrams",
+        "Exact Euler-Bernoulli distributions along span with peak annotations.",
+        svg,
+        "SFD · BMD · δ(x)",
+    )
 
 
 def render_beam_visual(
@@ -1138,211 +1045,219 @@ def render_beam_visual(
     max_deflection_mm: float,
     udl_kn_m: float = 0.0,
     point_load_kn: float = 0.0,
+    point_load_pos_m: float | None = None,
 ) -> None:
-    """Draw a schematic beam with animated loads and an exaggerated deflection line."""
-    x0, x1 = 120.0, 620.0
-    beam_y = 105.0
-    amplitude = min(34.0, max(5.0, abs(max_deflection_mm) * 2.0))
+    """Draw a schematic beam with supports, loads, and deflection cue."""
+    x0, x1 = 110.0, 620.0
+    beam_y = 92.0
+    amplitude = min(32.0, max(5.0, abs(max_deflection_mm) * 2.0))
     is_cantilever = "cantilever" in model.lower()
     fixed = (
-        '<path d="M92 55 V155 M82 60 L92 68 M82 76 L92 84 M82 92 L92 100 '
-        'M82 108 L92 116 M82 124 L92 132 M82 140 L92 148" '
-        'stroke="#6f8595" stroke-width="2" fill="none"/>'
-        if is_cantilever else ""
+        '<path d="M96 48 V136 M86 54 L96 62 M86 70 L96 78 M86 86 L96 94 '
+        'M86 102 L96 110 M86 118 L96 126" stroke="#7c9db0" stroke-width="2" fill="none"/>'
+        if is_cantilever
+        else ""
     )
-    supports = "" if is_cantilever else (
-        f'<path d="M{x0} {beam_y+2:.1f} l-16 26 h32 z M{x1} {beam_y+2:.1f} '
-        f'l-16 26 h32 z" class="fk-support"/>'
+    supports = (
+        ""
+        if is_cantilever
+        else (
+            f'<path d="M{x0} {beam_y + 3:.1f} l-14 22 h28 z M{x1} {beam_y + 3:.1f} '
+            f'l-14 22 h28 z" class="fk-support"/>'
+        )
     )
-    udl = "".join(
-        f'<path class="fk-svg-load" d="M{x0+i*48:.1f} 36 V{beam_y-8:.1f}" '
-        'marker-end="url(#fk-beam-arrow)"/>'
-        for i in range(11)
-    ) if udl_kn_m > 0 else ""
-    point_x = x0 + (x1-x0) * 0.52
+    udl = (
+        "".join(
+            f'<path class="fk-svg-load" d="M{x0 + i * 51:.1f} 32 V{beam_y - 8:.1f}" '
+            'marker-end="url(#fk-beam-arrow)"/>'
+            for i in range(11)
+        )
+        if udl_kn_m > 0
+        else ""
+    )
+    frac = (
+        min(1.0, max(0.0, point_load_pos_m / span_m))
+        if (point_load_pos_m is not None and span_m > 0)
+        else (1.0 if is_cantilever else 0.5)
+    )
+    point_x = x0 + (x1 - x0) * frac
     point = (
-        f'<path class="fk-svg-load" d="M{point_x:.1f} 24 V{beam_y-8:.1f}" '
-        'marker-end="url(#fk-beam-arrow)"/>'
-        if point_load_kn > 0 else ""
+        f'<path class="fk-svg-load" style="stroke:#f87171" '
+        f'd="M{point_x:.1f} 20 V{beam_y - 8:.1f}" marker-end="url(#fk-pt-arrow)"/>'
+        if point_load_kn > 0
+        else ""
     )
     deflection_path = (
-        f"M{x0} {beam_y} Q{(x0+x1)/2:.1f} {beam_y+amplitude*1.9:.1f} {x1} {beam_y}"
+        f"M{x0} {beam_y} Q{x0 + 180} {beam_y + amplitude * 0.8:.1f} {x1} {beam_y + amplitude:.1f}"
+        if is_cantilever
+        else f"M{x0} {beam_y} Q{(x0 + x1) / 2:.1f} {beam_y + amplitude * 1.9:.1f} {x1} {beam_y}"
     )
-    if is_cantilever:
-        deflection_path = (
-            f"M{x0} {beam_y} Q{x0+180} {beam_y+amplitude*.8:.1f} "
-            f"{x1} {beam_y+amplitude:.1f}"
-        )
     svg = f"""
-    <svg class="fk-diagram-svg" viewBox="0 0 720 210" role="img"
-         aria-label="{escape(model)} beam load and deflection schematic">
+    <svg class="fk-diagram-svg" viewBox="0 0 720 180" role="img"
+         aria-label="{escape(model)} beam load schematic">
       <defs>
         <marker id="fk-beam-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3"
-                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#27958c"
+                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#34d6c2"
                 stroke-width="1.3"/></marker>
+        <marker id="fk-pt-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3"
+                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#f87171"
+                stroke-width="1.4"/></marker>
       </defs>
       {fixed}{supports}
-      <path d="M{x0} {beam_y} H{x1}" stroke="#36596b" stroke-width="7" stroke-linecap="round"/>
+      <path d="M{x0} {beam_y} H{x1}" stroke="#4e8099" stroke-width="6" stroke-linecap="round"/>
       {udl}{point}
-      <path d="{deflection_path}" class="fk-svg-deflection"/>
-      <text x="360" y="18" text-anchor="middle" class="fk-svg-strong">LOAD APPLICATION</text>
-      <text x="360" y="174" text-anchor="middle" class="fk-svg-label">
-        Deflection shown schematically · calculated maximum: {max_deflection_mm:.3f} mm
-      </text>
-      <text x="360" y="191" text-anchor="middle" class="fk-svg-small">
-        Span = {span_m:g} m · {escape(model)}
+      <path d="{deflection_path}" class="fk-svg-deflection" stroke-dasharray="6 5"/>
+      <text x="360" y="152" text-anchor="middle" class="fk-svg-label">
+        Max deflection: {max_deflection_mm:.2f} mm · Span = {span_m:g} m · {escape(model)}
       </text>
     </svg>
     """
     _diagram_card(
-        "Mullion structural response",
-        "Loads are animated; the deflected profile is exaggerated for visibility.",
+        "Member load & support schematic",
+        "Shows support condition, UDL, point load position, and exaggerated deflected shape.",
         svg,
-        "LOAD + DEFLECTION",
+        "LOAD SCHEMATIC",
     )
 
 
 def render_continuous_beam_visual(span_count: int, max_deflection_mm: float) -> None:
-    """Draw a multi-span beam with continuous supports and a deflected shape cue."""
+    """Draw a multi-span continuous beam schematic."""
     count = max(2, min(int(span_count), 5))
-    x0, x1, y = 60.0, 660.0, 99.0
+    x0, x1, y = 58.0, 662.0, 88.0
     step = (x1 - x0) / count
     supports = "".join(
-        f'<path d="M{x0+i*step:.1f} {y+3:.1f} l-12 22 h24 z" class="fk-support"/>'
+        f'<path d="M{x0 + i * step:.1f} {y + 3:.1f} l-11 20 h22 z" class="fk-support"/>'
+        f'<text x="{x0 + i * step:.1f}" y="{y + 38:.1f}" text-anchor="middle" '
+        f'class="fk-svg-small">S{i + 1}</text>'
         for i in range(count + 1)
     )
     loads = "".join(
-        f'<path class="fk-svg-load" d="M{x0+18+i*step*.55:.1f} 27 V{y-8:.1f}" '
+        f'<path class="fk-svg-load" d="M{x0 + 22 + i * step * 0.5:.1f} 26 V{y - 8:.1f}" '
         'marker-end="url(#fk-cont-arrow)"/>'
         for i in range(count * 2)
     )
-    curves = []
-    for i in range(count):
-        xa, xb = x0 + i * step, x0 + (i + 1) * step
-        mid = (xa + xb) / 2
-        curves.append(
-            f"M{xa:.1f} {y:.1f} Q{mid:.1f} {y+22:.1f} {xb:.1f} {y:.1f}"
-        )
-    path = " ".join(curves)
+    curves = " ".join(
+        f"M{x0 + i * step:.1f} {y:.1f} Q{x0 + (i + 0.5) * step:.1f} {y + 20:.1f} "
+        f"{x0 + (i + 1) * step:.1f} {y:.1f}"
+        for i in range(count)
+    )
     svg = f"""
-    <svg class="fk-diagram-svg" viewBox="0 0 720 190" role="img"
+    <svg class="fk-diagram-svg" viewBox="0 0 720 166" role="img"
          aria-label="{count}-span continuous beam schematic">
       <defs>
         <marker id="fk-cont-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3"
-                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#27958c"
+                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#34d6c2"
                 stroke-width="1.3"/></marker>
       </defs>
       {supports}
-      <path d="M{x0} {y} H{x1}" stroke="#36596b" stroke-width="7" stroke-linecap="round"/>
+      <path d="M{x0} {y} H{x1}" stroke="#4e8099" stroke-width="6" stroke-linecap="round"/>
       {loads}
-      <path d="{path}" class="fk-svg-deflection"/>
-      <text x="360" y="15" text-anchor="middle" class="fk-svg-strong">
-        {count}-SPAN CONTINUOUS MEMBER
-      </text>
-      <text x="360" y="160" text-anchor="middle" class="fk-svg-label">
-        Maximum calculated deflection: {max_deflection_mm:.3f} mm
-      </text>
-      <text x="360" y="178" text-anchor="middle" class="fk-svg-small">
-        Diagram is illustrative; refer to span-by-span numerical results.
+      <path d="{curves}" class="fk-svg-deflection" stroke-dasharray="6 4"/>
+      <text x="360" y="152" text-anchor="middle" class="fk-svg-label">
+        {count}-span continuous member · Peak span deflection: {max_deflection_mm:.2f} mm
       </text>
     </svg>
     """
     _diagram_card(
         "Continuous mullion load path",
-        "Animated load arrows and support points illustrate the continuous member arrangement.",
+        "Multi-span arrangement with support indices matching the reaction summary.",
         svg,
-        "MULTI-SPAN SYSTEM",
+        f"{count}-SPAN SYSTEM",
     )
 
 
 def render_extrusion_process_visual(alloy: str, temper: str, thickness_mm: float) -> None:
-    """Show a conceptual aluminium extrusion illustration alongside selected grade."""
+    """Show a dark-harmonized aluminium extrusion visual alongside the selected grade."""
     svg = f"""
-    <svg class="fk-diagram-svg" viewBox="0 0 720 210" role="img"
-         aria-label="Illustrative aluminium extrusion process">
+    <svg class="fk-diagram-svg" viewBox="0 0 720 182" role="img"
+         aria-label="Aluminium extrusion illustration for {escape(alloy)} {escape(temper)}">
       <defs>
         <linearGradient id="fk-extrude-metal" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#e2eeee"/><stop offset=".55" stop-color="#91b8b5"/>
-          <stop offset="1" stop-color="#679794"/>
+          <stop offset="0" stop-color="#3fb3a8"/><stop offset="1" stop-color="#1d5f72"/>
         </linearGradient>
         <marker id="fk-extrude-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3"
-                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#26958c"
-                stroke-width="1.3"/></marker>
+                orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#34d6c2"
+                stroke-width="1.4"/></marker>
       </defs>
-      <rect x="46" y="43" width="125" height="106" rx="10" fill="#e4ebf0" stroke="#9aabb7"/>
-      <rect x="58" y="58" width="101" height="76" rx="5" fill="#c4d3dc" stroke="#8198a7"/>
-      <path d="M88 75 H130 V117 H88 Z" fill="#f8fbfc" stroke="#577e88" stroke-width="4"/>
-      <path d="M171 96 H230" stroke="#26958c" stroke-width="3" marker-end="url(#fk-extrude-arrow)"/>
-      <path d="M230 70 H610 V122 H230 Z" fill="url(#fk-extrude-metal)"
-            stroke="#548d8b" stroke-width="2"/>
-      <path d="M230 86 H610 M230 106 H610" stroke="#eaf4f3" stroke-width="2" opacity=".8"/>
-      <path class="fk-svg-highlight" d="M240 96 H600"/>
-      <path d="M610 70 L660 82 V110 L610 122 Z" fill="#d4e5e5" stroke="#548d8b" stroke-width="2"/>
-      <path d="M624 81 L647 87 V105 L624 111 Z" fill="#f7fbfb" stroke="#548d8b" stroke-width="2"/>
-      <text x="108" y="166" text-anchor="middle" class="fk-svg-small">DIE / PROFILE FORM</text>
-      <text x="420" y="58" text-anchor="middle" class="fk-svg-strong">
-        EXTRUDED ALUMINIUM PROFILE
+      <rect x="46" y="34" width="120" height="96" rx="9" fill="#132d41" stroke="#3c6d82"/>
+      <rect x="60" y="48" width="92" height="68" rx="4" fill="#1b3f56" stroke="#5393a8"/>
+      <rect x="86" y="64" width="40" height="36" fill="#0b1d2c"
+            stroke="#76e3d3" stroke-width="2.5"/>
+      <path d="M168 82 H228" stroke="#34d6c2" stroke-width="2.6"
+            marker-end="url(#fk-extrude-arrow)"/>
+      <rect x="234" y="56" width="368" height="52" rx="3" fill="url(#fk-extrude-metal)"
+            stroke="#7ce7d8" stroke-width="1.6"/>
+      <path d="M234 72 H602 M234 92 H602" stroke="rgba(225,255,250,.35)" stroke-width="1.5"/>
+      <path d="M602 56 L652 68 V96 L602 108 Z" fill="#236b7c" stroke="#7ce7d8" stroke-width="1.5"/>
+      <path d="M616 67 L640 73 V91 L616 97 Z" fill="#0b1d2c" stroke="#7ce7d8" stroke-width="1.3"/>
+      <text x="106" y="150" text-anchor="middle" class="fk-svg-small">DIE PROFILE</text>
+      <text x="418" y="42" text-anchor="middle" class="fk-svg-strong">
+        ALUMINIUM {escape(alloy)}-{escape(temper)} EXTRUSION
       </text>
-      <text x="420" y="151" text-anchor="middle" class="fk-svg-label">
-        {escape(alloy)} · {escape(temper)} · entered thickness {thickness_mm:g} mm
+      <text x="418" y="138" text-anchor="middle" class="fk-svg-label">
+        Selected wall / specimen thickness: {thickness_mm:g} mm
       </text>
-      <text x="645" y="143" text-anchor="middle" class="fk-svg-small">SECTION</text>
     </svg>
     """
     _diagram_card(
-        "Aluminium extrusion — process illustration",
-        "A conceptual manufacturing visual to give the material-property lookup context.",
+        "Aluminium extrusion profile context",
+        "Traceable minimum mechanical properties from AAC Extrusion Manual (Dec 2023).",
         svg,
-        "MATERIAL OVERVIEW",
+        f"{alloy}-{temper}",
     )
 
 
-
-def render_report_preview(project: str, report_title: str, calculation_type: str) -> None:
-    """Render a dark animated document preview for the report builder."""
+def render_report_preview(
+    project: str,
+    report_title: str,
+    calculation_type: str,
+    input_count: int | None = None,
+    result_count: int | None = None,
+) -> None:
+    """Render a live A4 engineering PDF preview card for the report builder."""
     project_text = escape(project or "Untitled project")
     title_text = escape(report_title or "Engineering calculation")
     calc_text = escape(calculation_type or "Calculation report")
+    counts_text = (
+        f"{input_count} inputs · {result_count} results"
+        if input_count is not None and result_count is not None
+        else "Inputs · Results · Assumptions"
+    )
     st.markdown(
         f"""
         <div class="fk-report-card">
             <div class="fk-report-topline">
-                <span><i class="fk-live-dot"></i>DOCUMENT PREVIEW</span>
-                <span>PDF · A4</span>
+                <span><i class="fk-live-dot"></i>LIVE DOCUMENT PREVIEW</span>
+                <span>A4 · PDF</span>
             </div>
             <div class="fk-report-title">{title_text}</div>
             <div class="fk-report-meta">{project_text} &nbsp;·&nbsp; {calc_text}</div>
             <div class="fk-report-paper">
-                <div class="fk-paper-brand">FACADEKIT / ENGINEERING</div>
+                <div class="fk-paper-brand">FACADEKIT / ENGINEERING RECORD</div>
                 <div class="fk-paper-heading">{title_text}</div>
-                <div class="fk-paper-copy">{project_text} · Calculation summary</div>
+                <div class="fk-paper-copy">{project_text} · {escape(counts_text)}</div>
                 <div class="fk-paper-rule"></div>
-                <div style="font-size:8px;font-weight:800;color:#2c6470;">
-                    01 &nbsp; DESIGN BASIS
-                </div>
-                <div style="height:4px;width:82%;background:#dce8eb;
-                            border-radius:5px;margin-top:5px;"></div>
-                <div style="height:4px;width:57%;background:#e5edef;
-                            border-radius:5px;margin-top:4px;"></div>
+                <div style="font-size:8px;font-weight:800;color:#145c63;">01 &nbsp; INPUTS</div>
+                <div style="height:5px;width:85%;background:#d8e6ec;
+                            border-radius:4px;margin-top:4px;"></div>
+                <div style="height:5px;width:62%;background:#e4eef2;
+                            border-radius:4px;margin-top:3px;"></div>
                 <div class="fk-paper-rule"></div>
-                <div style="font-size:8px;font-weight:800;color:#2c6470;">
-                    02 &nbsp; CALCULATION OUTPUT
+                <div style="font-size:8px;font-weight:800;color:#145c63;">
+                    02 &nbsp; CALCULATED RESULTS
                 </div>
-                <div class="fk-paper-chart">
-                    <i class="fk-paper-bar" style="height:43%;"></i>
-                    <i class="fk-paper-bar" style="height:72%;"></i>
-                    <i class="fk-paper-bar" style="height:55%;"></i>
-                    <i class="fk-paper-bar" style="height:91%;"></i>
-                    <i class="fk-paper-bar" style="height:64%;"></i>
-                </div>
+                <div style="height:5px;width:78%;background:#c9e9e4;
+                            border-radius:4px;margin-top:4px;"></div>
+                <div style="height:5px;width:54%;background:#dceef0;
+                            border-radius:4px;margin-top:3px;"></div>
                 <div class="fk-paper-rule"></div>
                 <div style="display:flex;justify-content:space-between;
-                            font-size:7px;color:#718895;">
-                    <span>INPUTS & ASSUMPTIONS</span><span>REVIEW COPY</span>
+                            font-size:7.5px;color:#5d7382;">
+                    <span>SIGN-OFF BLOCK</span><span>ENGINEERING NOTICE</span>
                 </div>
             </div>
             <div class="fk-report-status">
-                <span>Report assembly</span><strong>READY TO GENERATE</strong>
+                <span>Report assembly</span><strong>READY TO EXPORT</strong>
             </div>
         </div>
         """,
@@ -1351,39 +1266,26 @@ def render_report_preview(project: str, report_title: str, calculation_type: str
 
 
 def render_report_workflow() -> None:
-    """Render the report preparation stages."""
+    """Render the three-stage report preparation bar."""
     st.markdown(
         """
         <div class="fk-workflow">
             <div class="fk-workflow-step">
                 <div class="fk-workflow-num">01</div>
-                <div><div class="fk-workflow-label">Project details</div>
-                     <div class="fk-workflow-desc">Identify the calculation</div></div>
+                <div><div class="fk-workflow-label">Project identity</div>
+                     <div class="fk-workflow-desc">Title, project &amp; calc type</div></div>
             </div>
             <div class="fk-workflow-step">
                 <div class="fk-workflow-num">02</div>
-                <div><div class="fk-workflow-label">Technical content</div>
-                     <div class="fk-workflow-desc">Inputs, results and assumptions</div></div>
+                <div><div class="fk-workflow-label">Structured tables</div>
+                     <div class="fk-workflow-desc">Edit tables or import data</div></div>
             </div>
             <div class="fk-workflow-step">
                 <div class="fk-workflow-num">03</div>
-                <div><div class="fk-workflow-label">Generate PDF</div>
-                     <div class="fk-workflow-desc">Download a review record</div></div>
+                <div><div class="fk-workflow-label">Styled A4 PDF</div>
+                     <div class="fk-workflow-desc">Branded record with sign-off block</div></div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
-    )
-
-
-
-def render_engineering_notice(message: str) -> None:
-    """Render a compact engineering caution banner without a large alert block."""
-    st.html(
-        f"""
-        <div class="fk-engineering-notice">
-            <span class="fk-notice-mark">!</span>
-            <span>{escape(message)}</span>
-        </div>
-        """
     )
