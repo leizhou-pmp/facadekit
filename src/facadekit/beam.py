@@ -322,6 +322,394 @@ def cantilever_beam(
     )
 
 
+
+
+
+@dataclass(frozen=True)
+class BeamPointLoad:
+    """A downward point load within one continuous-beam span."""
+
+    position_m: float
+    magnitude_n: float
+
+    def __post_init__(self) -> None:
+        _non_negative("position_m", self.position_m)
+        _non_negative("magnitude_n", self.magnitude_n)
+
+
+@dataclass(frozen=True)
+class ContinuousSpanResult:
+    """Analysis result for one span of a continuous beam.
+
+    The bending moment retains its sign (positive sagging, negative hogging).
+    `max_deflection_m` is an absolute magnitude; the signed value is also
+    provided so uplift/downward direction is not lost.
+    """
+
+    span_m: float
+    left_end_moment_nm: float
+    right_end_moment_nm: float
+    max_shear_force_n: float
+    max_bending_moment_nm: float
+    max_bending_moment_location_m: float
+    max_deflection_m: float
+    max_deflection_signed_m: float
+    max_deflection_location_m: float
+
+
+@dataclass(frozen=True)
+class ContinuousBeamResult:
+    """Results for a multi-span beam with vertical supports at every node."""
+
+    support_reactions_n: tuple[float, ...]
+    support_rotations_rad: tuple[float, ...]
+    spans: tuple[ContinuousSpanResult, ...]
+    total_applied_load_n: float
+
+
+def _solve_linear_system(matrix: list[list[float]], rhs: list[float]) -> list[float]:
+    """Solve a small dense system using Gaussian elimination with pivoting."""
+    size = len(rhs)
+    augmented = [row[:] + [rhs_value] for row, rhs_value in zip(matrix, rhs, strict=True)]
+    scale = max((abs(value) for row in matrix for value in row), default=0.0)
+    if scale == 0.0:
+        raise ValueError("continuous beam stiffness matrix is singular")
+
+    for column in range(size):
+        pivot_row = max(
+            range(column, size),
+            key=lambda row_index: abs(augmented[row_index][column]),
+        )
+        if abs(augmented[pivot_row][column]) <= scale * 1e-12:
+            raise ValueError("continuous beam stiffness matrix is singular")
+        augmented[column], augmented[pivot_row] = (
+            augmented[pivot_row],
+            augmented[column],
+        )
+        pivot = augmented[column][column]
+        for entry in range(column, size + 1):
+            augmented[column][entry] /= pivot
+        for row_index in range(size):
+            if row_index == column:
+                continue
+            factor = augmented[row_index][column]
+            for entry in range(column, size + 1):
+                augmented[row_index][entry] -= factor * augmented[column][entry]
+
+    return [augmented[index][size] for index in range(size)]
+
+
+def continuous_beam(
+    span_lengths_m: list[float] | tuple[float, ...],
+    elastic_modulus_pa: float,
+    second_moment_area_m4: float,
+    udl_n_per_m: float | list[float] | tuple[float, ...] = 0.0,
+    point_loads_by_span: list[list[BeamPointLoad]] | tuple[tuple[BeamPointLoad, ...], ...] | None = None,
+) -> ContinuousBeamResult:
+    """Analyse a prismatic multi-span continuous beam with simple vertical supports.
+
+    Every span is connected continuously to the next at a common support.
+    Vertical displacement is restrained at every support; rotations are free
+    and continuous. The same E and I are used for all spans.
+
+    Args:
+        span_lengths_m: Two or more positive span lengths (m).
+        elastic_modulus_pa: Constant elastic modulus E (Pa).
+        second_moment_area_m4: Constant second moment of area I (m⁴).
+        udl_n_per_m: Full-span downward UDL. May be one scalar used for every
+            span, or one non-negative value per span (N/m).
+        point_loads_by_span: Optional sequence with one sequence per span.
+            Each item is a BeamPointLoad whose position is measured from the
+            left end of its span and whose magnitude is a downward load (N).
+            Any number of point loads may be supplied per span.
+
+    Returns:
+        Support reactions (positive upward), support rotations (radians), and
+        per-span maximum shear, signed peak bending moment, and peak
+        deflection. Positive bending is sagging; negative bending is hogging.
+
+    Notes:
+        This is an Euler-Bernoulli direct-stiffness solution for prismatic
+        spans, constant EI, rigid continuity at supports, and vertical
+        support restraints at every node. It does not model support settlement,
+        rotational springs, overhangs, partial-span UDLs, variable EI, or
+        member design resistance.
+    """
+    from collections.abc import Sequence
+
+    if not isinstance(span_lengths_m, Sequence) or isinstance(span_lengths_m, (str, bytes)):
+        raise TypeError("span_lengths_m must be a sequence of span lengths")
+    if len(span_lengths_m) < 2:
+        raise ValueError("continuous_beam requires at least two spans")
+
+    lengths = [
+        _positive(f"span_lengths_m[{index}]", value)
+        for index, value in enumerate(span_lengths_m)
+    ]
+    modulus = _positive("elastic_modulus_pa", elastic_modulus_pa)
+    inertia = _positive("second_moment_area_m4", second_moment_area_m4)
+    span_count = len(lengths)
+    node_count = span_count + 1
+    ei = modulus * inertia
+
+    if isinstance(udl_n_per_m, (int, float)) and not isinstance(udl_n_per_m, bool):
+        udl_values = [_non_negative("udl_n_per_m", udl_n_per_m)] * span_count
+    else:
+        if not isinstance(udl_n_per_m, Sequence) or isinstance(udl_n_per_m, (str, bytes)):
+            raise TypeError("udl_n_per_m must be a number or a sequence of values")
+        if len(udl_n_per_m) != span_count:
+            raise ValueError("udl_n_per_m must contain one value per span")
+        udl_values = [
+            _non_negative(f"udl_n_per_m[{index}]", value)
+            for index, value in enumerate(udl_n_per_m)
+        ]
+
+    if point_loads_by_span is None:
+        point_load_groups: list[list[BeamPointLoad]] = [[] for _ in lengths]
+    else:
+        if (
+            not isinstance(point_loads_by_span, Sequence)
+            or isinstance(point_loads_by_span, (str, bytes))
+        ):
+            raise TypeError("point_loads_by_span must be a sequence")
+        if len(point_loads_by_span) != span_count:
+            raise ValueError("point_loads_by_span must contain one sequence per span")
+        point_load_groups = []
+        for span_index, loads in enumerate(point_loads_by_span):
+            if not isinstance(loads, Sequence) or isinstance(loads, (str, bytes)):
+                raise TypeError(f"point_loads_by_span[{span_index}] must be a sequence")
+            checked: list[BeamPointLoad] = []
+            for load in loads:
+                if not isinstance(load, BeamPointLoad):
+                    raise TypeError("each point load must be a BeamPointLoad")
+                _point_position(
+                    f"point_loads_by_span[{span_index}].position_m",
+                    load.position_m,
+                    lengths[span_index],
+                )
+                _non_negative("point load magnitude_n", load.magnitude_n)
+                checked.append(load)
+            point_load_groups.append(checked)
+
+    # Only rotations are unknown because vertical displacement is restrained
+    # at every support. Assemble the rotational block of each Euler-Bernoulli
+    # beam element stiffness matrix and its consistent load vector.
+    stiffness = [[0.0 for _ in range(node_count)] for _ in range(node_count)]
+    load_vector = [0.0 for _ in range(node_count)]
+
+    for index, length in enumerate(lengths):
+        udl = udl_values[index]
+        point_loads = point_load_groups[index]
+        k_factor = ei / length
+        stiffness[index][index] += 4.0 * k_factor
+        stiffness[index][index + 1] += 2.0 * k_factor
+        stiffness[index + 1][index] += 2.0 * k_factor
+        stiffness[index + 1][index + 1] += 4.0 * k_factor
+
+        load_vector[index] -= udl * length**2 / 12.0
+        load_vector[index + 1] += udl * length**2 / 12.0
+        for point_load in point_loads:
+            ratio = point_load.position_m / length
+            n2 = length * (ratio - 2.0 * ratio**2 + ratio**3)
+            n4 = length * (-ratio**2 + ratio**3)
+            load_vector[index] -= point_load.magnitude_n * n2
+            load_vector[index + 1] -= point_load.magnitude_n * n4
+
+    rotations = _solve_linear_system(stiffness, load_vector)
+
+    support_reactions = [0.0 for _ in range(node_count)]
+    span_results: list[ContinuousSpanResult] = []
+    total_load = 0.0
+
+    for index, length in enumerate(lengths):
+        udl = udl_values[index]
+        point_loads = point_load_groups[index]
+        theta_left = rotations[index]
+        theta_right = rotations[index + 1]
+
+        # Consistent element load vector for [v_left, theta_left, v_right, theta_right].
+        f1 = -udl * length / 2.0
+        f2 = -udl * length**2 / 12.0
+        f3 = -udl * length / 2.0
+        f4 = udl * length**2 / 12.0
+        for point_load in point_loads:
+            ratio = point_load.position_m / length
+            n1 = 1.0 - 3.0 * ratio**2 + 2.0 * ratio**3
+            n2 = length * (ratio - 2.0 * ratio**2 + ratio**3)
+            n3 = 3.0 * ratio**2 - 2.0 * ratio**3
+            n4 = length * (-ratio**2 + ratio**3)
+            f1 -= point_load.magnitude_n * n1
+            f2 -= point_load.magnitude_n * n2
+            f3 -= point_load.magnitude_n * n3
+            f4 -= point_load.magnitude_n * n4
+
+        rotation_sum = theta_left + theta_right
+        left_shear = 6.0 * ei / length**2 * rotation_sum - f1
+        right_end_action = -6.0 * ei / length**2 * rotation_sum - f3
+        left_end_moment = -(
+            ei / length * (4.0 * theta_left + 2.0 * theta_right) - f2
+        )
+        right_end_moment = (
+            ei / length * (2.0 * theta_left + 4.0 * theta_right) - f4
+        )
+
+        support_reactions[index] += left_shear
+        support_reactions[index + 1] += right_end_action
+        total_load += udl * length + sum(load.magnitude_n for load in point_loads)
+
+        sorted_loads = sorted(point_loads, key=lambda load: load.position_m)
+        load_positions = sorted({load.position_m for load in sorted_loads})
+        loads_at_position = {
+            position: sum(
+                load.magnitude_n
+                for load in sorted_loads
+                if load.position_m == position
+            )
+            for position in load_positions
+        }
+
+        def shear_after(x: float) -> float:
+            return (
+                left_shear
+                - udl * x
+                - sum(
+                    load.magnitude_n
+                    for load in sorted_loads
+                    if load.position_m <= x
+                )
+            )
+
+        def moment_at(x: float) -> float:
+            return (
+                left_end_moment
+                + left_shear * x
+                - udl * x**2 / 2.0
+                - sum(
+                    load.magnitude_n * max(0.0, x - load.position_m)
+                    for load in sorted_loads
+                )
+            )
+
+        shear_values = [shear_after(0.0)]
+        for position in load_positions:
+            if 0.0 < position < length:
+                before = (
+                    left_shear
+                    - udl * position
+                    - sum(
+                        load.magnitude_n
+                        for load in sorted_loads
+                        if load.position_m < position
+                    )
+                )
+                shear_values.extend([before, before - loads_at_position[position]])
+        shear_before_right_support = (
+            left_shear
+            - udl * length
+            - sum(
+                load.magnitude_n
+                for load in sorted_loads
+                if load.position_m < length
+            )
+        )
+        shear_values.append(shear_before_right_support)
+        max_shear = max((abs(value) for value in shear_values), default=0.0)
+
+        moment_candidates = [0.0, length, *load_positions]
+        breakpoints = [0.0, *load_positions, length]
+        for start, end in zip(breakpoints, breakpoints[1:], strict=False):
+            if end <= start or udl == 0.0:
+                continue
+            shear_at_start = shear_after(start)
+            zero_shear = start + shear_at_start / udl
+            if start < zero_shear < end:
+                moment_candidates.append(zero_shear)
+
+        moment_location = max(moment_candidates, key=lambda x: abs(moment_at(x)))
+        max_moment = moment_at(moment_location)
+
+        def deflection_at(x: float) -> float:
+            load_integral = sum(
+                load.magnitude_n * max(0.0, x - load.position_m) ** 3 / 6.0
+                for load in sorted_loads
+            )
+            integral = (
+                left_end_moment * x**2 / 2.0
+                + left_shear * x**3 / 6.0
+                - udl * x**4 / 24.0
+                - load_integral
+            )
+            return -theta_left * x - integral / ei
+
+        def slope_at(x: float) -> float:
+            load_integral = sum(
+                load.magnitude_n * max(0.0, x - load.position_m) ** 2 / 2.0
+                for load in sorted_loads
+            )
+            integral = (
+                left_end_moment * x
+                + left_shear * x**2 / 2.0
+                - udl * x**3 / 6.0
+                - load_integral
+            )
+            return -theta_left - integral / ei
+
+        deflection_candidates = [0.0, length]
+        deflection_breakpoints = [0.0, *load_positions, length]
+        for start, end in zip(deflection_breakpoints, deflection_breakpoints[1:], strict=False):
+            if end <= start:
+                continue
+            divisions = 64
+            previous_x = start
+            previous_slope = slope_at(previous_x)
+            for step in range(1, divisions + 1):
+                current_x = start + (end - start) * step / divisions
+                current_slope = slope_at(current_x)
+                if previous_slope == 0.0:
+                    deflection_candidates.append(previous_x)
+                elif previous_slope * current_slope < 0.0:
+                    lower, upper = previous_x, current_x
+                    lower_slope = previous_slope
+                    for _ in range(60):
+                        middle = (lower + upper) / 2.0
+                        middle_slope = slope_at(middle)
+                        if lower_slope * middle_slope <= 0.0:
+                            upper = middle
+                        else:
+                            lower = middle
+                            lower_slope = middle_slope
+                    deflection_candidates.append((lower + upper) / 2.0)
+                previous_x = current_x
+                previous_slope = current_slope
+
+        deflection_location = max(
+            deflection_candidates,
+            key=lambda x: abs(deflection_at(x)),
+        )
+        signed_deflection = deflection_at(deflection_location)
+
+        span_results.append(
+            ContinuousSpanResult(
+                span_m=length,
+                left_end_moment_nm=left_end_moment,
+                right_end_moment_nm=right_end_moment,
+                max_shear_force_n=max_shear,
+                max_bending_moment_nm=max_moment,
+                max_bending_moment_location_m=moment_location,
+                max_deflection_m=abs(signed_deflection),
+                max_deflection_signed_m=signed_deflection,
+                max_deflection_location_m=deflection_location,
+            )
+        )
+
+    return ContinuousBeamResult(
+        support_reactions_n=tuple(support_reactions),
+        support_rotations_rad=tuple(rotations),
+        spans=tuple(span_results),
+        total_applied_load_n=total_load,
+    )
+
+
 def check_bending_stress(
     beam_result: BeamResult,
     section_modulus_m3: float,
@@ -333,10 +721,10 @@ def check_bending_stress(
     engineer for the relevant alloy, temper, section, load duration, and
     governing design basis; this function does not derive material capacity.
     """
-    if not isinstance(beam_result, BeamResult):
-        raise TypeError("beam_result must be a BeamResult")
+    if not isinstance(beam_result, (BeamResult, ContinuousSpanResult)):
+        raise TypeError("beam_result must be a BeamResult or ContinuousSpanResult")
     section_modulus = _positive("section_modulus_m3", section_modulus_m3)
-    stress_mpa = beam_result.max_bending_moment_nm / section_modulus / 1_000_000.0
+    stress_mpa = abs(beam_result.max_bending_moment_nm) / section_modulus / 1_000_000.0
 
     if allowable_bending_stress_mpa is None:
         return BendingStressCheck(
@@ -364,8 +752,8 @@ def check_deflection(
     For example, a limit of 250 represents L/250. The appropriate limit is
     project- and component-specific and must be selected by the engineer.
     """
-    if not isinstance(beam_result, BeamResult):
-        raise TypeError("beam_result must be a BeamResult")
+    if not isinstance(beam_result, (BeamResult, ContinuousSpanResult)):
+        raise TypeError("beam_result must be a BeamResult or ContinuousSpanResult")
     ratio = _positive("span_to_deflection_limit", span_to_deflection_limit)
     allowable = beam_result.span_m / ratio
     actual_ratio = (
