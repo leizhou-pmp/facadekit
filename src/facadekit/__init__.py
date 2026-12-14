@@ -1,10 +1,14 @@
 """FacadeKit: transparent, testable facade engineering calculations."""
 
 from facadekit.beam import (
+    BeamPointLoad,
+    ContinuousBeamResult,
+    ContinuousSpanResult,
     BeamResult,
     BendingStressCheck,
     DeflectionCheck,
     cantilever_beam,
+    continuous_beam,
     check_bending_stress,
     check_deflection,
     simply_supported_beam,
@@ -26,6 +30,9 @@ from facadekit.wind import (
 __version__ = "0.1.0"
 
 __all__ = [
+    "BeamPointLoad",
+    "ContinuousBeamResult",
+    "ContinuousSpanResult",
     "BeamResult",
     "BendingStressCheck",
     "DeflectionCheck",
@@ -33,6 +40,7 @@ __all__ = [
     "SectionProperties",
     "__version__",
     "cantilever_beam",
+    "continuous_beam",
     "check_bending_stress",
     "check_deflection",
     "composite_rectangular_section",
