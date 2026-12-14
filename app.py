@@ -286,7 +286,7 @@ with continuous_tab:
                     step=0.1,
                     key=f"continuous_partial_intensity_{index}",
                 )
-                if partial_intensity > 0.0:
+                if partial_intensity > 0.0 and partial_end > partial_start:
                     span_partial_loads.append(
                         BeamDistributedLoad(
                             start_m=float(partial_start),
@@ -294,6 +294,8 @@ with continuous_tab:
                             magnitude_n_per_m=float(partial_intensity) * 1_000.0,
                         )
                     )
+                elif partial_intensity > 0.0:
+                    st.warning("Partial UDL end position must be greater than its start.")
             point_load = st.number_input(
                 "Point load (kN)", min_value=0.0, value=0.0, step=0.5,
                 key=f"continuous_point_load_{index}",
