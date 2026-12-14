@@ -18,7 +18,7 @@ def main() -> None:
     print(f"Area: {rhs.area_m2 * 1e6:.1f} mm²")
     print(f"Ix: {rhs.second_moment_area_x_m4 * 1e12:.1f} mm⁴")
     print(f"Iy: {rhs.second_moment_area_y_m4 * 1e12:.1f} mm⁴")
-    print(f"Sx: {rhs.section_modulus_x_top_m3 * 1e9:.1f} x 10³ mm³")
+    print(f"Sx: {rhs.section_modulus_x_top_m3 * 1e9:.1f} mm³")
 
     # Example T-like built-up shape; the rectangles touch but do not overlap.
     t_section = composite_rectangular_section(
