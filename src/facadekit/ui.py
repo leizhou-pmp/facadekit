@@ -1051,7 +1051,8 @@ def render_section_visual(
             </div>
         </div>
         <div class="fk-diagram-note">
-            Illustrative geometry only — confirm dimensions and section idealisation before design use.
+            Illustrative geometry only — confirm dimensions and section
+            idealisation before design use.
         </div>
     </div>
     """
