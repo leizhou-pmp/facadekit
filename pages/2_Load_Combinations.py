@@ -7,12 +7,18 @@ from facadekit.load_combinations import (
     load_effect_envelope,
 )
 from facadekit.report import CalculationReport, render_pdf_report
+from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
 
 st.set_page_config(
     page_title="FacadeKit | Load combinations", page_icon="🏢", layout="wide"
 )
-st.title("Load combinations")
-st.caption("Combine calculated effects using factors selected by the responsible engineer.")
+apply_app_theme()
+render_page_header(
+    "Load combinations",
+    "Build project-defined combinations from verified load effects and factors.",
+    "DESIGN BASIS",
+)
+render_section_heading("Load case inputs", "Enter each case and its corresponding project-specific factor and effects.", "01 · INPUTS")
 st.warning(
     "FacadeKit does not prescribe ULS/SLS factors. Enter factors from the project "
     "design basis and verify load categories and simultaneity independently."
