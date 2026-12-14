@@ -2,35 +2,40 @@
 
 **An open-source Python toolkit for facade engineering calculations.**
 
-FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The current alpha provides general wind-pressure relationships, elastic beam analysis, and geometric properties for basic aluminium extrusion idealisations.
+FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The current alpha provides general wind-pressure relationships, elastic beam analysis, geometric properties for basic aluminium extrusion idealisations, and an interactive Streamlit calculator.
 
 > **Engineering notice:** FacadeKit is an early-stage engineering aid, not a substitute for project-specific design, a competent engineer's review, or applicable codes and standards. Results depend on user-supplied loads, material properties, section properties, boundary conditions, and acceptance limits. FacadeKit does not currently claim compliance with AS/NZS 1170.2, AS/NZS 1664, or any other design standard.
 
 ## Current capabilities
 
-- [x] Basic velocity pressure: q = 0.5 ρ V²
-- [x] Net facade pressure from user-supplied external and internal coefficients
+- [x] Basic velocity pressure and net facade pressure
 - [x] Panel resultant force and mullion tributary-width line load
-- [x] Simply supported beam: full-span UDL and midspan point load
-- [x] Cantilever beam: full-span UDL and free-end point load
+- [x] Simply supported beam and cantilever beam under basic symmetric loading
 - [x] Elastic bending stress and user-defined deflection limit checks
-- [x] Solid rectangular section properties
-- [x] Uniform-wall rectangular hollow section (RHS) properties
-- [x] Composite non-overlapping rectangular section properties
+- [x] Solid rectangular, RHS, and composite rectangular section properties
+- [x] Interactive Streamlit interface for wind, mullion beam, and section calculations
 - [x] Automated tests and GitHub Actions CI
 - [ ] Continuous beams and partial-span load cases
 - [ ] Arbitrary CAD/extrusion profile import
 - [ ] Aluminium alloy/temper design resistance and local buckling
 - [ ] AS/NZS 1170.2 and AS/NZS 1664 adapters (planned; require verified edition-specific implementations)
 - [ ] Transom analysis, connection checks, and engineering report generation
-- [ ] Streamlit interface
 
 ## Installation
 
 Requires Python 3.10 or newer.
 
+Install the calculation package and development tools:
+
 ```bash
 python -m pip install -e ".[dev]"
+```
+
+Install and run the interactive web app:
+
+```bash
+python -m pip install -e ".[app]"
+streamlit run app.py
 ```
 
 ## Quick start: wind pressure
@@ -65,7 +70,7 @@ print(f"Maximum deflection: {beam.max_deflection_m * 1000:.2f} mm")
 print(check_deflection(beam, span_to_deflection_limit=250).passes)
 ```
 
-See [wind calculation notes](docs/wind-loads.md), [mullion beam analysis](docs/mullion-analysis.md), and [section properties](docs/section-properties.md) for equations, units, assumptions, and limitations.
+See [wind calculation notes](docs/wind-loads.md), [mullion beam analysis](docs/mullion-analysis.md), [section properties](docs/section-properties.md), and [running the web app](docs/web-app.md).
 
 ## Development
 
