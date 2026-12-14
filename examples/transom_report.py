@@ -3,8 +3,6 @@
 Run from the repository root after:
     python -m pip install -e ".[pdf]"
 """
-from pathlib import Path
-
 from facadekit.load_combinations import (
     LoadCombination,
     combine_load_effects,
@@ -94,6 +92,7 @@ report = CalculationReport(
     ),
 )
 
-output = Path("facadekit-transom-example.pdf")
-output.write_bytes(render_pdf_report(report))
-print(f"Written {output.resolve()}")
+output = "facadekit-transom-example.pdf"
+with open(output, "wb") as pdf_file:
+    pdf_file.write(render_pdf_report(report))
+print(f"Written {output}")
