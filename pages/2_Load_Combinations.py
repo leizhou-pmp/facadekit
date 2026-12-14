@@ -18,7 +18,11 @@ render_page_header(
     "Build project-defined combinations from verified load effects and factors.",
     "DESIGN BASIS",
 )
-render_section_heading("Load case inputs", "Enter each case and its corresponding project-specific factor and effects.", "01 · INPUTS")
+render_section_heading(
+    "Load case inputs",
+    "Enter each case and its corresponding project-specific factor and effects.",
+    "01 · INPUTS",
+)
 st.warning(
     "FacadeKit does not prescribe ULS/SLS factors. Enter factors from the project "
     "design basis and verify load categories and simultaneity independently."
