@@ -15,7 +15,6 @@ from facadekit.wind import (
     velocity_pressure,
 )
 
-
 # Demonstration coefficients only. They are user inputs, not code-derived values.
 q = velocity_pressure(wind_speed=40.0, air_density=1.225)
 net_pressure = net_facade_pressure(
