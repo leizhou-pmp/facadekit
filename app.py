@@ -8,7 +8,9 @@ Run with:
 import streamlit as st
 
 from facadekit.beam import (
+    BeamPointLoad,
     cantilever_beam,
+    continuous_beam,
     check_bending_stress,
     check_deflection,
     simply_supported_beam,
@@ -58,8 +60,8 @@ def show_section_properties(properties) -> None:
     third.metric("Centroid y", f"{properties.centroid_y_m * 1e3:,.2f} mm")
 
 
-wind_tab, beam_tab, section_tab = st.tabs(
-    ["Wind pressure", "Mullion beam", "Section properties"]
+wind_tab, beam_tab, continuous_tab, section_tab = st.tabs(
+    ["Wind pressure", "Mullion beam", "Continuous beam", "Section properties"]
 )
 
 with wind_tab:
@@ -194,6 +196,149 @@ with beam_tab:
         st.caption(
             "Bending stress is an elastic demand only. No alloy/temper strength, "
             "resistance factor, local buckling, shear capacity, or connection check is applied."
+        )
+    except (TypeError, ValueError) as error:
+        st.error(f"Input error: {error}")
+
+with continuous_tab:
+    st.subheader("Multi-span continuous mullion idealisation")
+    st.info(
+        "All supports restrain vertical displacement and allow continuous rotation. "
+        "The solver assumes constant EI, rigid joints, and downward load magnitudes."
+    )
+    span_count = st.number_input(
+        "Number of spans", min_value=2, max_value=5, value=2, step=1
+    )
+    left, right = st.columns(2)
+    with left:
+        continuous_modulus_gpa = st.number_input(
+            "Elastic modulus (GPa)", min_value=0.001, value=70.0, step=1.0,
+            key="continuous_modulus",
+        )
+        continuous_shape = st.selectbox(
+            "Section idealisation",
+            ["Rectangular hollow section (RHS)", "Solid rectangle"],
+            key="continuous_shape",
+        )
+        continuous_width_mm = st.number_input(
+            "Outside width (mm)", min_value=0.1, value=100.0, step=5.0,
+            key="continuous_width",
+        )
+    with right:
+        continuous_height_mm = st.number_input(
+            "Outside height (mm)", min_value=0.1, value=200.0, step=5.0,
+            key="continuous_height",
+        )
+        continuous_thickness_mm = 5.0
+        if continuous_shape == "Rectangular hollow section (RHS)":
+            continuous_thickness_mm = st.number_input(
+                "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5,
+                key="continuous_thickness",
+            )
+        continuous_deflection_limit = st.selectbox(
+            "Deflection limit", [200, 250, 300, 360, 500], index=1,
+            key="continuous_deflection_limit",
+        )
+
+    span_lengths = []
+    span_udls = []
+    point_loads = []
+    st.markdown("**Span loading**")
+    span_columns = st.columns(int(span_count))
+    for index, column in enumerate(span_columns):
+        with column:
+            st.markdown(f"**Span {index + 1}**")
+            span_length = st.number_input(
+                "Length (m)", min_value=0.1, value=4.0, step=0.1,
+                key=f"continuous_span_length_{index}",
+            )
+            udl = st.number_input(
+                "UDL (kN/m)", min_value=0.0, value=1.0, step=0.1,
+                key=f"continuous_udl_{index}",
+            )
+            point_load = st.number_input(
+                "Point load (kN)", min_value=0.0, value=0.0, step=0.5,
+                key=f"continuous_point_load_{index}",
+            )
+            point_position = st.number_input(
+                "Point position from left (m)",
+                min_value=0.0,
+                max_value=float(span_length),
+                value=float(span_length / 2.0),
+                step=0.1,
+                key=f"continuous_point_position_{index}",
+            )
+            span_lengths.append(float(span_length))
+            span_udls.append(float(udl) * 1_000.0)
+            span_loads = []
+            if point_load > 0.0:
+                span_loads.append(
+                    BeamPointLoad(
+                        position_m=float(point_position),
+                        magnitude_n=float(point_load) * 1_000.0,
+                    )
+                )
+            point_loads.append(span_loads)
+
+    try:
+        continuous_section = build_section(
+            continuous_shape,
+            continuous_width_mm,
+            continuous_height_mm,
+            continuous_thickness_mm,
+        )
+        result = continuous_beam(
+            span_lengths_m=span_lengths,
+            elastic_modulus_pa=continuous_modulus_gpa * 1e9,
+            second_moment_area_m4=continuous_section.second_moment_area_x_m4,
+            udl_n_per_m=span_udls,
+            point_loads_by_span=point_loads,
+        )
+        st.divider()
+        st.markdown("**Support reactions (positive upward)**")
+        reaction_columns = st.columns(len(result.support_reactions_n))
+        for index, (column, reaction) in enumerate(
+            zip(reaction_columns, result.support_reactions_n, strict=True)
+        ):
+            column.metric(f"Support {index + 1}", f"{reaction / 1_000:.3f} kN")
+
+        st.markdown("**Span results**")
+        result_columns = st.columns(len(result.spans))
+        section_modulus = min(
+            continuous_section.section_modulus_x_top_m3,
+            continuous_section.section_modulus_x_bottom_m3,
+        )
+        for index, (column, span_result) in enumerate(
+            zip(result_columns, result.spans, strict=True)
+        ):
+            stress = check_bending_stress(span_result, section_modulus)
+            deflection = check_deflection(
+                span_result, float(continuous_deflection_limit)
+            )
+            with column:
+                st.markdown(f"**Span {index + 1}**")
+                st.metric("Peak shear", f"{span_result.max_shear_force_n / 1_000:.3f} kN")
+                st.metric(
+                    "Peak moment (signed)",
+                    f"{span_result.max_bending_moment_nm / 1_000:.3f} kN·m",
+                )
+                st.metric(
+                    "Moment location",
+                    f"{span_result.max_bending_moment_location_m:.2f} m",
+                )
+                st.metric(
+                    "Maximum deflection",
+                    f"{span_result.max_deflection_m * 1_000:.2f} mm",
+                )
+                st.caption(f"Elastic bending stress: {stress.bending_stress_mpa:.2f} MPa")
+                st.caption(
+                    f"L/{continuous_deflection_limit} deflection: "
+                    f"{'PASS' if deflection.passes else 'FAIL'}"
+                )
+        st.caption(
+            f"Total applied downward load: {result.total_applied_load_n / 1_000:.3f} kN. "
+            "Hogging moment is negative; sagging moment is positive. "
+            "All output remains an elastic analysis, not a code capacity check."
         )
     except (TypeError, ValueError) as error:
         st.error(f"Input error: {error}")
