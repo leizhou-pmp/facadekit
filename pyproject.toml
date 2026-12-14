@@ -24,7 +24,7 @@ classifiers = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.5", "reportlab>=4.0", "build>=1.2"]
-app = ["streamlit>=1.35"]
+app = ["streamlit>=1.41"]
 pdf = ["reportlab>=4.0"]
 
 [tool.hatch.build.targets.wheel]
