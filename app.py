@@ -76,28 +76,31 @@ with wind_tab:
         "Translate user-defined wind parameters into panel forces and mullion line loads.",
         "01 · WIND ACTIONS",
     )
-    left, right = st.columns(2)
-    with left:
-        speed = st.number_input("Wind speed (m/s)", min_value=0.0, value=40.0, step=1.0)
-        density = st.number_input(
-            "Air density (kg/m³)", min_value=0.001, value=1.225, step=0.025, format="%.3f"
-        )
-        q_external = velocity_pressure(speed, density)
-        st.metric("External velocity pressure", f"{q_external:,.1f} Pa")
-        cpe = st.number_input("External pressure coefficient, Cpe", value=-0.8, step=0.1)
-    with right:
-        q_internal_default = q_external / 1_000.0
-        q_internal_kpa = st.number_input(
-            "Internal reference pressure (kPa)",
-            min_value=0.0,
-            value=float(q_internal_default),
-            step=0.1,
-        )
-        cpi = st.number_input("Internal pressure coefficient, Cpi", value=0.2, step=0.1)
-        panel_area = st.number_input("Panel area (m²)", min_value=0.001, value=3.6, step=0.1)
-        tributary_width = st.number_input(
-            "Mullion tributary width (m)", min_value=0.001, value=1.5, step=0.1
-        )
+    with st.container(border=True):
+        st.markdown("**Input parameters**")
+        left, right = st.columns(2)
+        with left:
+            speed = st.number_input("Wind speed (m/s)", min_value=0.0, value=40.0, step=1.0)
+            density = st.number_input(
+                "Air density (kg/m³)", min_value=0.001, value=1.225, step=0.025, format="%.3f"
+            )
+            q_external = velocity_pressure(speed, density)
+            st.metric("External velocity pressure", f"{q_external:,.1f} Pa")
+            cpe = st.number_input("External pressure coefficient, Cpe", value=-0.8, step=0.1)
+        with right:
+            q_internal_default = q_external / 1_000.0
+            q_internal_kpa = st.number_input(
+                "Internal reference pressure (kPa)",
+                min_value=0.0,
+                value=float(q_internal_default),
+                step=0.1,
+            )
+            cpi = st.number_input("Internal pressure coefficient, Cpi", value=0.2, step=0.1)
+            panel_area = st.number_input("Panel area (m²)", min_value=0.001, value=3.6, step=0.1)
+            tributary_width = st.number_input(
+                "Mullion tributary width (m)", min_value=0.001, value=1.5, step=0.1
+            )
+
 
     pressure = net_facade_pressure(
         external_velocity_pressure_pa=q_external,
@@ -107,15 +110,18 @@ with wind_tab:
     )
     force = panel_resultant_force_kN(pressure, panel_area)
     line_load = mullion_line_load_kN_per_m(pressure, tributary_width)
-    st.divider()
-    one, two, three = st.columns(3)
-    one.metric("Net facade pressure", f"{pressure:,.1f} Pa")
-    two.metric("Panel resultant", f"{force:,.3f} kN")
-    three.metric("Mullion line load", f"{line_load:,.3f} kN/m")
-    st.caption(
-        "Positive net pressure is inward; negative pressure is outward suction. "
-        "Coefficients and reference pressures are user inputs, not code-derived values."
-    )
+    with st.container(border=True):
+        st.markdown("**Calculated response**")
+        st.divider()
+        one, two, three = st.columns(3)
+        one.metric("Net facade pressure", f"{pressure:,.1f} Pa")
+        two.metric("Panel resultant", f"{force:,.3f} kN")
+        three.metric("Mullion line load", f"{line_load:,.3f} kN/m")
+        st.caption(
+            "Positive net pressure is inward; negative pressure is outward suction. "
+            "Coefficients and reference pressures are user inputs, not code-derived values."
+        )
+
 
 with beam_tab:
     render_section_heading(
@@ -128,39 +134,42 @@ with beam_tab:
         "wind load cases separately. The model assumes a prismatic, linearly "
         "elastic Euler-Bernoulli beam."
     )
-    left, right = st.columns(2)
-    with left:
-        model = st.selectbox("Support model", ["Simply supported", "Cantilever"])
-        span = st.number_input("Span (m)", min_value=0.001, value=3.6, step=0.1)
-        elastic_modulus_gpa = st.number_input(
-            "Elastic modulus (GPa)", min_value=0.001, value=70.0, step=1.0
-        )
-        shape = st.selectbox(
-            "Section idealisation",
-            ["Rectangular hollow section (RHS)", "Solid rectangle"],
-        )
-    with right:
-        width_mm = st.number_input("Outside width (mm)", min_value=0.1, value=100.0, step=5.0)
-        height_mm = st.number_input("Outside height (mm)", min_value=0.1, value=200.0, step=5.0)
-        thickness_mm = 5.0
-        if shape == "Rectangular hollow section (RHS)":
-            thickness_mm = st.number_input(
-                "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5
+    with st.container(border=True):
+        st.markdown("**Member and loading parameters**")
+        left, right = st.columns(2)
+        with left:
+            model = st.selectbox("Support model", ["Simply supported", "Cantilever"])
+            span = st.number_input("Span (m)", min_value=0.001, value=3.6, step=0.1)
+            elastic_modulus_gpa = st.number_input(
+                "Elastic modulus (GPa)", min_value=0.001, value=70.0, step=1.0
             )
-        udl_kn_m = st.number_input(
-            "Full-span UDL (kN/m)", min_value=0.0, value=1.47, step=0.1
-        )
-        point_load_kn = st.number_input(
-            "Point load (kN)", min_value=0.0, value=0.0, step=0.5
-        )
-        point_load_position = st.number_input(
-            "Point load position from left support / fixed end (m)",
-            min_value=0.0,
-            max_value=float(span),
-            value=float(span / 2.0 if model == "Simply supported" else span),
-            step=0.1,
-        )
-        limit_ratio = st.selectbox("Deflection limit", [200, 250, 300, 360, 500], index=1)
+            shape = st.selectbox(
+                "Section idealisation",
+                ["Rectangular hollow section (RHS)", "Solid rectangle"],
+            )
+        with right:
+            width_mm = st.number_input("Outside width (mm)", min_value=0.1, value=100.0, step=5.0)
+            height_mm = st.number_input("Outside height (mm)", min_value=0.1, value=200.0, step=5.0)
+            thickness_mm = 5.0
+            if shape == "Rectangular hollow section (RHS)":
+                thickness_mm = st.number_input(
+                    "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5
+                )
+            udl_kn_m = st.number_input(
+                "Full-span UDL (kN/m)", min_value=0.0, value=1.47, step=0.1
+            )
+            point_load_kn = st.number_input(
+                "Point load (kN)", min_value=0.0, value=0.0, step=0.5
+            )
+            point_load_position = st.number_input(
+                "Point load position from left support / fixed end (m)",
+                min_value=0.0,
+                max_value=float(span),
+                value=float(span / 2.0 if model == "Simply supported" else span),
+                step=0.1,
+            )
+            limit_ratio = st.selectbox("Deflection limit", [200, 250, 300, 360, 500], index=1)
+
 
     try:
         section = build_section(shape, width_mm, height_mm, thickness_mm)
@@ -224,119 +233,122 @@ with continuous_tab:
         "All supports restrain vertical displacement and allow continuous rotation. "
         "The solver assumes constant EI, rigid joints, and downward load magnitudes."
     )
-    span_count = st.number_input(
-        "Number of spans", min_value=2, max_value=5, value=2, step=1
-    )
-    left, right = st.columns(2)
-    with left:
-        continuous_modulus_gpa = st.number_input(
-            "Elastic modulus (GPa)", min_value=0.001, value=70.0, step=1.0,
-            key="continuous_modulus",
+    with st.container(border=True):
+        st.markdown("**Member properties and span loading**")
+        span_count = st.number_input(
+            "Number of spans", min_value=2, max_value=5, value=2, step=1
         )
-        continuous_shape = st.selectbox(
-            "Section idealisation",
-            ["Rectangular hollow section (RHS)", "Solid rectangle"],
-            key="continuous_shape",
-        )
-        continuous_width_mm = st.number_input(
-            "Outside width (mm)", min_value=0.1, value=100.0, step=5.0,
-            key="continuous_width",
-        )
-    with right:
-        continuous_height_mm = st.number_input(
-            "Outside height (mm)", min_value=0.1, value=200.0, step=5.0,
-            key="continuous_height",
-        )
-        continuous_thickness_mm = 5.0
-        if continuous_shape == "Rectangular hollow section (RHS)":
-            continuous_thickness_mm = st.number_input(
-                "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5,
-                key="continuous_thickness",
+        left, right = st.columns(2)
+        with left:
+            continuous_modulus_gpa = st.number_input(
+                "Elastic modulus (GPa)", min_value=0.001, value=70.0, step=1.0,
+                key="continuous_modulus",
             )
-        continuous_deflection_limit = st.selectbox(
-            "Deflection limit", [200, 250, 300, 360, 500], index=1,
-            key="continuous_deflection_limit",
-        )
-
-    span_lengths = []
-    span_udls = []
-    point_loads = []
-    partial_loads = []
-    st.markdown("**Span loading**")
-    span_columns = st.columns(int(span_count))
-    for index, column in enumerate(span_columns):
-        with column:
-            st.markdown(f"**Span {index + 1}**")
-            span_length = st.number_input(
-                "Length (m)", min_value=0.1, value=4.0, step=0.1,
-                key=f"continuous_span_length_{index}",
+            continuous_shape = st.selectbox(
+                "Section idealisation",
+                ["Rectangular hollow section (RHS)", "Solid rectangle"],
+                key="continuous_shape",
             )
-            udl = st.number_input(
-                "Full-span UDL (kN/m)", min_value=0.0, value=1.0, step=0.1,
-                key=f"continuous_udl_{index}",
+            continuous_width_mm = st.number_input(
+                "Outside width (mm)", min_value=0.1, value=100.0, step=5.0,
+                key="continuous_width",
             )
-            span_partial_loads = []
-            partial_enabled = st.checkbox(
-                "Add partial-span UDL",
-                value=False,
-                key=f"continuous_partial_enabled_{index}",
+        with right:
+            continuous_height_mm = st.number_input(
+                "Outside height (mm)", min_value=0.1, value=200.0, step=5.0,
+                key="continuous_height",
             )
-            if partial_enabled:
-                partial_start = st.number_input(
-                    "Partial UDL start (m)",
-                    min_value=0.0,
-                    value=float(span_length * 0.25),
-                    step=0.1,
-                    key=f"continuous_partial_start_{index}",
+            continuous_thickness_mm = 5.0
+            if continuous_shape == "Rectangular hollow section (RHS)":
+                continuous_thickness_mm = st.number_input(
+                    "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5,
+                    key="continuous_thickness",
                 )
-                partial_end = st.number_input(
-                    "Partial UDL end (m)",
-                    min_value=0.0,
-                    value=float(span_length * 0.75),
-                    step=0.1,
-                    key=f"continuous_partial_end_{index}",
+            continuous_deflection_limit = st.selectbox(
+                "Deflection limit", [200, 250, 300, 360, 500], index=1,
+                key="continuous_deflection_limit",
+            )
+    
+        span_lengths = []
+        span_udls = []
+        point_loads = []
+        partial_loads = []
+        st.markdown("**Span loading**")
+        span_columns = st.columns(int(span_count))
+        for index, column in enumerate(span_columns):
+            with column:
+                st.markdown(f"**Span {index + 1}**")
+                span_length = st.number_input(
+                    "Length (m)", min_value=0.1, value=4.0, step=0.1,
+                    key=f"continuous_span_length_{index}",
                 )
-                partial_intensity = st.number_input(
-                    "Partial UDL (kN/m)",
-                    min_value=0.0,
-                    value=1.0,
-                    step=0.1,
-                    key=f"continuous_partial_intensity_{index}",
+                udl = st.number_input(
+                    "Full-span UDL (kN/m)", min_value=0.0, value=1.0, step=0.1,
+                    key=f"continuous_udl_{index}",
                 )
-                if partial_intensity > 0.0 and partial_end > partial_start:
-                    span_partial_loads.append(
-                        BeamDistributedLoad(
-                            start_m=float(partial_start),
-                            end_m=float(partial_end),
-                            magnitude_n_per_m=float(partial_intensity) * 1_000.0,
+                span_partial_loads = []
+                partial_enabled = st.checkbox(
+                    "Add partial-span UDL",
+                    value=False,
+                    key=f"continuous_partial_enabled_{index}",
+                )
+                if partial_enabled:
+                    partial_start = st.number_input(
+                        "Partial UDL start (m)",
+                        min_value=0.0,
+                        value=float(span_length * 0.25),
+                        step=0.1,
+                        key=f"continuous_partial_start_{index}",
+                    )
+                    partial_end = st.number_input(
+                        "Partial UDL end (m)",
+                        min_value=0.0,
+                        value=float(span_length * 0.75),
+                        step=0.1,
+                        key=f"continuous_partial_end_{index}",
+                    )
+                    partial_intensity = st.number_input(
+                        "Partial UDL (kN/m)",
+                        min_value=0.0,
+                        value=1.0,
+                        step=0.1,
+                        key=f"continuous_partial_intensity_{index}",
+                    )
+                    if partial_intensity > 0.0 and partial_end > partial_start:
+                        span_partial_loads.append(
+                            BeamDistributedLoad(
+                                start_m=float(partial_start),
+                                end_m=float(partial_end),
+                                magnitude_n_per_m=float(partial_intensity) * 1_000.0,
+                            )
+                        )
+                    elif partial_intensity > 0.0:
+                        st.warning("Partial UDL end position must be greater than its start.")
+                point_load = st.number_input(
+                    "Point load (kN)", min_value=0.0, value=0.0, step=0.5,
+                    key=f"continuous_point_load_{index}",
+                )
+                point_position = st.number_input(
+                    "Point position from left (m)",
+                    min_value=0.0,
+                    max_value=float(span_length),
+                    value=float(span_length / 2.0),
+                    step=0.1,
+                    key=f"continuous_point_position_{index}",
+                )
+                span_lengths.append(float(span_length))
+                span_udls.append(float(udl) * 1_000.0)
+                partial_loads.append(span_partial_loads)
+                span_loads = []
+                if point_load > 0.0:
+                    span_loads.append(
+                        BeamPointLoad(
+                            position_m=float(point_position),
+                            magnitude_n=float(point_load) * 1_000.0,
                         )
                     )
-                elif partial_intensity > 0.0:
-                    st.warning("Partial UDL end position must be greater than its start.")
-            point_load = st.number_input(
-                "Point load (kN)", min_value=0.0, value=0.0, step=0.5,
-                key=f"continuous_point_load_{index}",
-            )
-            point_position = st.number_input(
-                "Point position from left (m)",
-                min_value=0.0,
-                max_value=float(span_length),
-                value=float(span_length / 2.0),
-                step=0.1,
-                key=f"continuous_point_position_{index}",
-            )
-            span_lengths.append(float(span_length))
-            span_udls.append(float(udl) * 1_000.0)
-            partial_loads.append(span_partial_loads)
-            span_loads = []
-            if point_load > 0.0:
-                span_loads.append(
-                    BeamPointLoad(
-                        position_m=float(point_position),
-                        magnitude_n=float(point_load) * 1_000.0,
-                    )
-                )
-            point_loads.append(span_loads)
+                point_loads.append(span_loads)
+
 
     try:
         continuous_section = build_section(
@@ -408,25 +420,28 @@ with section_tab:
         "Calculate basic geometric properties for idealised rectangular and RHS sections.",
         "04 · SECTION LIBRARY",
     )
-    left, right = st.columns(2)
-    with left:
-        section_shape = st.selectbox(
-            "Section type",
-            ["Rectangular hollow section (RHS)", "Solid rectangle"],
-            key="section_type",
-        )
-        section_width = st.number_input(
-            "Width (mm)", min_value=0.1, value=100.0, step=5.0, key="section_width"
-        )
-    with right:
-        section_height = st.number_input(
-            "Height (mm)", min_value=0.1, value=200.0, step=5.0, key="section_height"
-        )
-        section_thickness = 5.0
-        if section_shape == "Rectangular hollow section (RHS)":
-            section_thickness = st.number_input(
-                "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5, key="section_thickness"
+    with st.container(border=True):
+        st.markdown("**Section dimensions**")
+        left, right = st.columns(2)
+        with left:
+            section_shape = st.selectbox(
+                "Section type",
+                ["Rectangular hollow section (RHS)", "Solid rectangle"],
+                key="section_type",
             )
+            section_width = st.number_input(
+                "Width (mm)", min_value=0.1, value=100.0, step=5.0, key="section_width"
+            )
+        with right:
+            section_height = st.number_input(
+                "Height (mm)", min_value=0.1, value=200.0, step=5.0, key="section_height"
+            )
+            section_thickness = 5.0
+            if section_shape == "Rectangular hollow section (RHS)":
+                section_thickness = st.number_input(
+                    "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5, key="section_thickness"
+                )
+
 
     try:
         properties = build_section(
