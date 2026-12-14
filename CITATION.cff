@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite FacadeKit if you use it in research or engineering software."
+type: software
+title: "FacadeKit"
+authors:
+  - family-names: Zhou
+    given-names: Lei
+repository-code: "https://github.com/leizhou-pmp/facadekit"
+license: MIT
+version: 0.2.0

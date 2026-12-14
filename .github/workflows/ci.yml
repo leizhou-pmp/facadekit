@@ -24,3 +24,5 @@ jobs:
         run: pytest
       - name: Lint
         run: ruff check .
+      - name: Build source and wheel distributions
+        run: python -m build
