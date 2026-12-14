@@ -34,6 +34,20 @@ AS/NZS 1664 aluminium design capacity, local buckling, torsional/warping
 properties, support settlement, rotational springs, overhangs, variable EI,
 connections, and certification of design compliance.
 
+## Use FacadeKit in your browser
+
+FacadeKit can be deployed as a browser-based app on Streamlit Community Cloud.
+You do not need to install Python or run a local server after deployment.
+
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/)
+
+Deployment instructions: [docs/web-app.md](docs/web-app.md#deploy-a-public-web-app).
+
+The public app is accessible to anyone who has its URL. Do not enter confidential
+client information, unpublished project data, personal information, or sensitive
+engineering documents. The app is an alpha engineering aid, not a certified
+design system.
+
 ## Installation
 
 Python 3.10 or newer:
