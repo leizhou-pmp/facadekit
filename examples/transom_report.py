@@ -5,11 +5,17 @@ Run from the repository root after:
 """
 from pathlib import Path
 
-from facadekit.load_combinations import LoadCombination, combine_load_effects
+from facadekit.load_combinations import (
+    LoadCombination,
+    combine_load_effects,
+)
 from facadekit.report import CalculationReport, render_pdf_report
 from facadekit.section import rectangular_hollow_section
 from facadekit.transom import transom_analysis
-from facadekit.wind import net_facade_pressure, velocity_pressure
+from facadekit.wind import (
+    net_facade_pressure,
+    velocity_pressure,
+)
 
 
 # Demonstration coefficients only. They are user inputs, not code-derived values.
