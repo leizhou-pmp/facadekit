@@ -1,0 +1,2 @@
+# Install the package and the optional browser/PDF dependencies for Streamlit Cloud.
+-e .[app,pdf]
