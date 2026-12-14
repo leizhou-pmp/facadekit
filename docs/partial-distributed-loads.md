@@ -13,6 +13,9 @@ The direct-stiffness solver uses exact consistent nodal load integration for
 each uniform patch. Internal shear, moment, slope and deflection expressions
 are evaluated piecewise at load boundaries and point-load locations.
 
+The Streamlit Continuous beam page exposes one optional partial UDL patch
+per span. The Python API supports multiple patches per span.
+
 The model assumes constant EI, rigid continuity, and vertical restraints at
 all support nodes. It does not model settlement, springs, overhangs, variable
 EI, shear deformation, torsion, or member design resistance.
