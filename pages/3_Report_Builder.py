@@ -44,7 +44,8 @@ stat_columns[2].markdown(
 st.write("")
 render_section_heading(
     "Build your calculation report",
-    "Add project identity and technical content on the left. The animated preview on the right shows the report layout.",
+    "Add project identity and technical content on the left. The animated preview "
+    "on the right shows the report layout.",
     "REPORT CONFIGURATION",
 )
 
@@ -102,7 +103,9 @@ with right:
             <div style="display:grid;gap:11px;margin-top:9px;">
               <div style="display:flex;align-items:center;gap:10px;">
                 <span style="color:#15917f;font-size:17px;">✦</span>
-                <span style="font-size:12px;color:#32485a;">Project and calculation identification</span>
+                <span style="font-size:12px;color:#32485a;">
+                  Project and calculation identification
+                </span>
               </div>
               <div style="display:flex;align-items:center;gap:10px;">
                 <span style="color:#15917f;font-size:17px;">✦</span>
