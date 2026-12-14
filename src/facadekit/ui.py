@@ -666,6 +666,176 @@ def apply_app_theme() -> None:
             .block-container { padding:1rem .75rem 2.4rem; }
             .fk-page-header { padding:22px 18px; }
         }
+
+        /* Final layout corrections: stable margins, no overlapping badge, complete diagrams */
+        [data-testid="stMainBlockContainer"], .stMainBlockContainer, .block-container {
+            box-sizing:border-box !important;
+            width:100% !important;
+            max-width:1680px !important;
+            margin-left:auto !important;
+            margin-right:auto !important;
+            padding-left:clamp(22px,3vw,52px) !important;
+            padding-right:clamp(22px,3vw,52px) !important;
+            padding-top:2rem !important;
+            padding-bottom:3rem !important;
+        }
+        .fk-page-header {
+            min-height:220px;
+            padding:30px 34px;
+            border-radius:18px;
+            margin-bottom:24px;
+        }
+        .fk-heading-row {
+            display:flex;
+            position:relative;
+            z-index:2;
+            padding-right:0 !important;
+            width:100%;
+            min-height:145px;
+            align-items:center;
+        }
+        .fk-heading-copy {
+            width:58%;
+            max-width:720px;
+            position:relative;
+            z-index:3;
+        }
+        .fk-page-title {
+            font-size:clamp(32px,3.4vw,46px);
+            margin-bottom:8px;
+        }
+        .fk-page-subtitle { max-width:650px; font-size:14px; }
+        .fk-hero-capabilities {
+            display:flex;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:10px;
+            margin-top:18px;
+            color:#85c9c4;
+            font-size:9px;
+            font-weight:800;
+            letter-spacing:.10em;
+        }
+        .fk-hero-capabilities i {
+            width:4px;height:4px;border-radius:50%;
+            background:#49cbb8;box-shadow:0 0 8px rgba(73,203,184,.6);
+        }
+        .fk-status-pill { display:none !important; }
+        .fk-hero-art {
+            width:39%;
+            max-width:440px;
+            height:auto;
+            right:2%;
+            top:50%;
+            transform:translateY(-50%);
+            opacity:1;
+        }
+        .fk-section-visual-stage {
+            min-height:230px;
+            padding:14px 20px 8px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            background:
+                radial-gradient(ellipse at 50% 55%,rgba(62,163,154,.10),transparent 48%),
+                linear-gradient(180deg,rgba(9,25,39,.2),rgba(15,39,54,.38));
+            border:1px solid rgba(102,160,167,.16);
+            border-radius:14px;
+        }
+        .fk-section-dimension {
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:9px;
+            color:#a9c4d0;
+            font-size:11px;
+            letter-spacing:.04em;
+        }
+        .fk-section-dimension span {
+            width:90px;height:1px;background:#577f90;
+        }
+        .fk-section-visual-row {
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:18px;
+            width:100%;
+            min-height:145px;
+        }
+        .fk-section-profile {
+            position:relative;
+            width:min(260px,40vw);
+            height:130px;
+            border:var(--fk-wall,8px) solid #75c4bc;
+            border-radius:7px;
+            background:linear-gradient(145deg,#b8e4dd,#4d9094 55%,#2c687c);
+            box-shadow:0 0 0 1px rgba(180,249,239,.24),
+                       0 10px 35px rgba(0,0,0,.25),
+                       0 0 28px rgba(53,194,174,.14);
+            animation:fk-section-breathe 4s ease-in-out infinite;
+        }
+        .fk-section-profile:not(.fk-section-hollow) {
+            border:1px solid #a3e5d9;
+            border-radius:5px;
+        }
+        .fk-section-hollow { background:#75c4bc; }
+        .fk-section-void {
+            position:absolute;
+            inset:var(--fk-wall);
+            border-radius:2px;
+            background:linear-gradient(145deg,#0c2334,#102d40);
+            box-shadow:inset 0 0 22px rgba(0,0,0,.28);
+        }
+        .fk-section-height-dim,.fk-section-thickness {
+            display:flex;align-items:center;gap:7px;
+            color:#a9c4d0;font-size:10px;white-space:nowrap;
+        }
+        .fk-section-height-dim span {
+            height:104px;width:1px;background:#577f90;display:block;
+        }
+        .fk-section-thickness { flex-direction:column; }
+        .fk-section-thickness i {
+            width:34px;height:8px;border-radius:3px;
+            background:#80c9bf;box-shadow:0 0 14px rgba(75,212,188,.32);
+        }
+        .fk-section-type-label {
+            display:flex;align-items:center;gap:8px;
+            color:#91b0bd;font-size:9px;font-weight:700;letter-spacing:.08em;
+            text-transform:uppercase;margin-top:8px;
+        }
+        .fk-section-type-label .fk-live-dot {
+            width:6px;height:6px;border-radius:50%;background:#5de2cb;
+            box-shadow:0 0 10px #5de2cb;
+        }
+        @keyframes fk-section-breathe {
+            0%,100% { box-shadow:0 0 0 1px rgba(180,249,239,.2),
+                0 10px 35px rgba(0,0,0,.25),0 0 18px rgba(53,194,174,.10); }
+            50% { box-shadow:0 0 0 1px rgba(180,249,239,.36),
+                0 12px 38px rgba(0,0,0,.27),0 0 32px rgba(53,194,174,.25); }
+        }
+        @media(max-width:900px) {
+            [data-testid="stMainBlockContainer"],.stMainBlockContainer,.block-container {
+                padding-left:18px !important;padding-right:18px !important;
+            }
+            .fk-page-header { min-height:230px;padding:24px 22px; }
+            .fk-heading-row { min-height:160px; }
+            .fk-heading-copy { width:72%; }
+            .fk-page-title { font-size:32px; }
+            .fk-hero-art { width:38%;right:0;opacity:.52; }
+        }
+        @media(max-width:600px) {
+            .fk-page-header { padding:21px 18px; }
+            .fk-heading-copy { width:100%; }
+            .fk-page-title { font-size:29px; }
+            .fk-page-subtitle { max-width:100%;font-size:12px; }
+            .fk-hero-art { width:55%;right:-8%;top:auto;bottom:-8px;transform:none;opacity:.19; }
+            .fk-hero-capabilities { max-width:90%;font-size:8px; }
+            .fk-section-profile { width:180px;height:100px; }
+            .fk-section-visual-row { gap:9px; }
+            .fk-section-height-dim,.fk-section-thickness { font-size:8px; }
+            .fk-section-height-dim span { height:82px; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -685,20 +855,23 @@ def apply_app_theme() -> None:
 
 
 def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WORKSPACE") -> None:
-    """Render a cinematic engineering banner with an animated curtain-wall illustration."""
+    """Render a balanced facade banner without a floating status badge."""
     st.markdown(
         f"""
         <div class="fk-page-header">
             <div class="fk-eyebrow"><span class="fk-eyebrow-dot"></span>{escape(section)}</div>
             <div class="fk-heading-row">
-                <div>
+                <div class="fk-heading-copy">
                     <h1 class="fk-page-title">{escape(title)}</h1>
                     <p class="fk-page-subtitle">{escape(subtitle)}</p>
+                    <div class="fk-hero-capabilities">
+                        <span>WIND ACTIONS</span><i></i><span>MEMBER ANALYSIS</span>
+                        <i></i><span>SECTION PROPERTIES</span>
+                    </div>
                 </div>
-                <div class="fk-status-pill">ALPHA · OPEN SOURCE</div>
             </div>
             <svg class="fk-hero-art" viewBox="0 0 420 230" role="img"
-                 aria-label="Animated architectural curtain wall visualization">
+                 aria-label="Architectural curtain wall with animated airflow">
                 <defs>
                     <linearGradient id="fk-hero-pane" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0" stop-color="#d7f5ef" stop-opacity=".95"/>
@@ -710,28 +883,24 @@ def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WO
                         <stop offset="1" stop-color="#3d9caa"/>
                     </linearGradient>
                 </defs>
-                <path d="M118 28 L352 7 L352 190 L118 212 Z"
+                <path d="M132 26 L365 7 L365 190 L132 212 Z"
                       fill="url(#fk-hero-pane)" stroke="url(#fk-hero-edge)" stroke-width="2.4"/>
-                <path d="M118 28 L352 7 L352 190 L118 212 Z"
-                      fill="none" stroke="#b7fff0" stroke-opacity=".55" stroke-width="5"/>
                 <path class="fk-hero-mullion"
-                      d="M176 23 V207 M234 18 V201 M293 12 V196
-                         M118 74 L352 54 M118 120 L352 99 M118 165 L352 145"/>
+                      d="M190 21 V207 M248 16 V201 M306 11 V196
+                         M132 72 L365 54 M132 119 L365 100 M132 165 L365 146"/>
                 <path class="fk-hero-flow"
-                      d="M10 52 C43 29 75 36 108 58
-                         M4 91 C43 67 76 75 108 97
-                         M12 133 C44 111 78 117 108 139
-                         M14 174 C46 153 76 158 108 181"/>
+                      d="M8 46 C44 23 79 31 118 52
+                         M4 87 C43 64 81 73 119 94
+                         M10 130 C47 108 80 117 119 139
+                         M12 174 C49 152 82 159 120 181"/>
                 <path class="fk-hero-flow"
-                      d="M365 46 C385 33 398 36 414 43
-                         M366 160 C387 147 400 150 416 157"/>
-                <circle class="fk-hero-dot" cx="108" cy="58" r="4"/>
-                <circle class="fk-hero-dot" cx="108" cy="97" r="4" style="animation-delay:.4s"/>
-                <circle class="fk-hero-dot" cx="108" cy="139" r="4" style="animation-delay:.8s"/>
-                <circle class="fk-hero-dot" cx="108" cy="181" r="4" style="animation-delay:1.2s"/>
-                <path d="M118 212 L352 190" stroke="#a8fff0" stroke-width="5" opacity=".4"/>
-                <path d="M135 42 L135 194 M252 18 V198" stroke="#fff" stroke-width="1"
-                      stroke-opacity=".2" stroke-dasharray="3 7"/>
+                      d="M374 44 C394 31 405 35 417 41
+                         M376 158 C395 145 406 148 418 155"/>
+                <circle class="fk-hero-dot" cx="119" cy="52" r="4"/>
+                <circle class="fk-hero-dot" cx="119" cy="94" r="4" style="animation-delay:.4s"/>
+                <circle class="fk-hero-dot" cx="119" cy="139" r="4" style="animation-delay:.8s"/>
+                <circle class="fk-hero-dot" cx="120" cy="181" r="4" style="animation-delay:1.2s"/>
+                <path d="M132 212 L365 190" stroke="#a8fff0" stroke-width="5" opacity=".4"/>
             </svg>
         </div>
         """,
@@ -826,64 +995,52 @@ def render_section_visual(
     thickness_mm: float,
     label: str = "SECTION IDEALISATION",
 ) -> None:
-    """Draw a dimensioned rectangle or RHS cross-section from entered dimensions."""
+    """Render a responsive CSS cross-section that is not dependent on SVG support."""
     width = max(float(width_mm), 0.1)
     height = max(float(height_mm), 0.1)
     thickness = max(float(thickness_mm), 0.0)
-    scale = min(240.0 / width, 142.0 / height)
-    outer_w = width * scale
-    outer_h = height * scale
-    x = 345.0 - outer_w / 2.0
-    y = 91.0 - outer_h / 2.0
-    wall = max(4.0, min(18.0, thickness * scale))
     hollow = "RHS" in shape or "hollow" in shape.lower()
-    outer = (
-        f'<rect x="{x:.1f}" y="{y:.1f}" width="{outer_w:.1f}" height="{outer_h:.1f}" '
-        'rx="5" class="fk-svg-metal fk-profile-glow"/>'
-    )
-    inner = ""
-    if hollow and outer_w > 2 * wall and outer_h > 2 * wall:
-        inner = (
-            f'<rect x="{x+wall:.1f}" y="{y+wall:.1f}" '
-            f'width="{outer_w-2*wall:.1f}" height="{outer_h-2*wall:.1f}" '
-            'rx="2" class="fk-svg-inner"/>'
-        )
-    svg = f"""
-    <svg class="fk-diagram-svg" viewBox="0 0 720 205" role="img"
-         aria-label="{escape(shape)} cross-section with dimension labels">
-      <defs>
-        <linearGradient id="fk-metal-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#cfe4e4"/><stop offset=".55" stop-color="#8db9b5"/>
-          <stop offset="1" stop-color="#6d9f9d"/>
-        </linearGradient>
-        <marker id="fk-dim-arrow" markerWidth="6" markerHeight="6" refX="3" refY="3"
-                orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6" fill="#7e929f"/></marker>
-      </defs>
-      {outer}{inner}
-      <path class="fk-svg-highlight" d="M{x+3:.1f} {y+outer_h/2:.1f} H{x+outer_w-3:.1f}"/>
-      <path d="M{x:.1f} {y-22:.1f} V{y-10:.1f} M{x+outer_w:.1f} {y-22:.1f} V{y-10:.1f}
-               M{x:.1f} {y-17:.1f} H{x+outer_w:.1f}" class="fk-dimension"
-            marker-start="url(#fk-dim-arrow)" marker-end="url(#fk-dim-arrow)"/>
-      <text x="345" y="{y-25:.1f}" text-anchor="middle" class="fk-svg-strong">
-        Width {width:g} mm
-      </text>
-      <path d="M{x+outer_w+22:.1f} {y:.1f} H{x+outer_w+10:.1f}
-               M{x+outer_w+22:.1f} {y+outer_h:.1f} H{x+outer_w+10:.1f}
-               M{x+outer_w+17:.1f} {y:.1f} V{y+outer_h:.1f}" class="fk-dimension"
-            marker-start="url(#fk-dim-arrow)" marker-end="url(#fk-dim-arrow)"/>
-      <text x="{x+outer_w+27:.1f}" y="96" class="fk-svg-label">H {height:g} mm</text>
-      <path d="M{x+wall/2:.1f} {y+outer_h/2:.1f} L490 152" class="fk-dimension"/>
-      <text x="500" y="150" class="fk-svg-strong">t = {thickness:g} mm</text>
-      <text x="500" y="166" class="fk-svg-small">Entered wall / specimen thickness</text>
-      <text x="345" y="190" text-anchor="middle" class="fk-svg-small">{escape(label)}</text>
-    </svg>
+    wall_px = max(7, min(24, 7 + thickness * 1.4))
+    profile_class = "fk-section-profile fk-section-hollow" if hollow else "fk-section-profile"
+    inner = '<div class="fk-section-void"></div>' if hollow else ""
+    html = f"""
+    <div class="fk-diagram-card">
+        <div class="fk-diagram-head">
+            <div>
+                <div class="fk-diagram-title">Section geometry</div>
+                <div class="fk-diagram-subtitle">
+                    Cross-section visual is linked to the dimensions entered above.
+                </div>
+            </div>
+            <div class="fk-diagram-tag">LIVE SECTION VIEW</div>
+        </div>
+        <div class="fk-section-visual-stage">
+            <div class="fk-section-dimension fk-section-dim-top">
+                <span></span><b>W {width:g} mm</b><span></span>
+            </div>
+            <div class="fk-section-visual-row">
+                <div class="fk-section-height-dim">
+                    <span></span><b>H {height:g} mm</b>
+                </div>
+                <div class="{profile_class}" style="--fk-wall:{wall_px}px">
+                    {inner}
+                </div>
+                <div class="fk-section-thickness">
+                    <i></i>
+                    <b>t {thickness:g} mm</b>
+                </div>
+            </div>
+            <div class="fk-section-type-label">
+                <span class="fk-live-dot"></span>
+                {escape(shape)} · {escape(label)}
+            </div>
+        </div>
+        <div class="fk-diagram-note">
+            Illustrative geometry only — confirm dimensions and section idealisation before design use.
+        </div>
+    </div>
     """
-    _diagram_card(
-        "Extrusion cross-section",
-        "A simplified section view linked to the dimensions entered on this page.",
-        svg,
-        "DIMENSIONED SCHEMATIC",
-    )
+    st.html(html)
 
 
 def render_beam_visual(
