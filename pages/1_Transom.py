@@ -4,7 +4,12 @@ import streamlit as st
 from facadekit.report import CalculationReport, render_pdf_report
 from facadekit.section import rectangular_hollow_section, rectangular_solid_section
 from facadekit.transom import transom_analysis
-from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
+from facadekit.ui import (
+    apply_app_theme,
+    render_beam_visual,
+    render_page_header,
+    render_section_heading,
+)
 
 st.set_page_config(page_title="FacadeKit | Transom", page_icon="🏢", layout="wide")
 apply_app_theme()
@@ -72,6 +77,12 @@ try:
     b.metric("Maximum moment", f"{result.beam.max_bending_moment_nm / 1000:.3f} kN·m")
     c.metric("Elastic stress", f"{result.bending_stress.bending_stress_mpa:.2f} MPa")
     d.metric("Deflection", f"{result.deflection.deflection_m * 1000:.2f} mm")
+    render_beam_visual(
+        span,
+        "Simply supported",
+        result.deflection.deflection_m * 1_000.0,
+        abs(result.line_load_n_per_m) / 1_000.0,
+    )
     st.caption(f"Load direction: {result.load_direction}. Response values are magnitudes.")
     st.info(
         "Simply supported elastic beam idealisation only. No code pressure derivation, "
