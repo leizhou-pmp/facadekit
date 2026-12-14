@@ -440,7 +440,11 @@ with section_tab:
             section_thickness = 5.0
             if section_shape == "Rectangular hollow section (RHS)":
                 section_thickness = st.number_input(
-                    "Wall thickness (mm)", min_value=0.1, value=5.0, step=0.5, key="section_thickness"
+                    "Wall thickness (mm)",
+                    min_value=0.1,
+                    value=5.0,
+                    step=0.5,
+                    key="section_thickness",
                 )
 
 
