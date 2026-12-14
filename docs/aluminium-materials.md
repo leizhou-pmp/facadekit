@@ -15,7 +15,7 @@ tensile specimen is taken as the governing thickness band.
 The optional elastic modulus is taken separately from Table 28,
 “Typical Mechanical Properties”, page 83. It is an average typical value,
 not a guaranteed strength value. Where Table 28 does not provide a value for
-a listed alloy/temper, FacadeKit returns \`None\` rather than assuming one.
+a listed alloy/temper, FacadeKit returns `None` rather than assuming one.
 
 The manual says it is intended, in general, to align with AS/NZS 1866.
 It is a material-product reference, not the structural design standard.
@@ -45,7 +45,7 @@ No interpolation or extrapolation is performed.
 
 ## Python API
 
-\`\`\`python
+```python
 from facadekit.materials import get_aluminium_extrusion_material
 
 material = get_aluminium_extrusion_material(
@@ -57,10 +57,10 @@ material = get_aluminium_extrusion_material(
 print(material.minimum_yield_strength_mpa)  # 110 MPa
 print(material.minimum_tensile_strength_mpa)  # 150 MPa
 print(material.typical_elastic_modulus_gpa)  # typical value, 69 GPa
-\`\`\`
+```
 
 The complete supported list is available through
-\`list_aluminium_extrusion_materials()\`.
+`list_aluminium_extrusion_materials()`.
 
 ## Engineering boundaries
 
