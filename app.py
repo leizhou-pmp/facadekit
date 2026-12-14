@@ -29,7 +29,8 @@ st.set_page_config(page_title="FacadeKit", page_icon="🏢", layout="wide")
 apply_app_theme()
 render_page_header(
     "FacadeKit",
-    "A calmer, clearer workspace for facade load assessment, member analysis and engineering records.",
+    "A calmer, clearer workspace for facade load assessment, member analysis "
+    "and engineering records.",
     "FACADE ENGINEERING TOOLKIT",
 )
 
