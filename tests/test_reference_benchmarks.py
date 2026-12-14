@@ -110,8 +110,8 @@ def test_reference_two_equal_continuous_spans_under_full_udl():
 
 def test_reference_two_equal_spans_with_udl_on_first_span_only():
     # Three-moment equation for M_A=M_C=0 and equal spans gives
-    # M_B=-wL²/24 when only span AB carries full-span UDL.
-    # Span statics then give RA=11wL/24, RB=7wL/12, RC=-wL/24.
+    # M_B=-wL²/16 when only span AB carries full-span UDL.
+    # Span statics then give RA=7wL/16, RB=5wL/8, RC=-wL/16.
     span = 4.0
     intensity = 1_000.0
     result = continuous_beam(
@@ -123,12 +123,12 @@ def test_reference_two_equal_spans_with_udl_on_first_span_only():
 
     assert result.total_applied_load_n == pytest.approx(4_000.0)
     assert result.support_reactions_n == pytest.approx(
-        (intensity * span * 11.0 / 24.0,
-         intensity * span * 7.0 / 12.0,
-         -intensity * span / 24.0)
+        (intensity * span * 7.0 / 16.0,
+         intensity * span * 5.0 / 8.0,
+         -intensity * span / 16.0)
     )
     assert result.spans[0].right_end_moment_nm == pytest.approx(
-        -intensity * span**2 / 24.0
+        -intensity * span**2 / 16.0
     )
     assert result.spans[1].left_end_moment_nm == pytest.approx(
         -intensity * span**2 / 24.0
