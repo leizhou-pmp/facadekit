@@ -71,7 +71,7 @@ def test_material_lookup_rejects_invalid_grade_inputs(alloy, temper):
         get_aluminium_extrusion_material(alloy, temper, 5.0)
 
 
-def test_material_catalog_is_immutable_and_has_no_strength_design_function():
+def test_material_catalog_is_immutable_and_has_expected_records():
     records = list_aluminium_extrusion_materials()
 
     assert isinstance(records, tuple)
