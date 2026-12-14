@@ -4,12 +4,18 @@ import json
 import streamlit as st
 
 from facadekit.report import CalculationReport, render_pdf_report
+from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
 
 st.set_page_config(
     page_title="FacadeKit | Report builder", page_icon="🏢", layout="wide"
 )
-st.title("Calculation report builder")
-st.caption("Create a structured PDF record from verified calculation inputs and outputs.")
+apply_app_theme()
+render_page_header(
+    "Calculation report builder",
+    "Assemble a clean, traceable PDF record from calculation information that has been checked.",
+    "ENGINEERING DOCUMENTATION",
+)
+render_section_heading("Report details", "Provide project information, calculation basis, results and review notes.", "01 · REPORT CONTENT")
 
 project = st.text_input("Project name", "Example project")
 title = st.text_input("Report title", "Facade engineering calculation")
