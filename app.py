@@ -76,13 +76,31 @@ def show_section_properties(properties) -> None:
     third.metric("Centroid y", f"{properties.centroid_y_m * 1e3:,.2f} mm")
 
 
-active_module = st.radio(
-    "Calculation module",
-    ["Wind pressure", "Mullion beam", "Continuous beam", "Section properties"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="active_calculation_module",
-)
+module_options = [
+    ("01", "Wind pressure", "module_wind_pressure"),
+    ("02", "Mullion beam", "module_mullion_beam"),
+    ("03", "Continuous beam", "module_continuous_beam"),
+    ("04", "Section properties", "module_section_properties"),
+]
+if "active_calculation_module" not in st.session_state:
+    st.session_state["active_calculation_module"] = "Wind pressure"
+
+top_navigation = st.columns(2, gap="medium")
+bottom_navigation = st.columns(2, gap="medium")
+for index, (number, label, key) in enumerate(module_options):
+    target_column = top_navigation[index] if index < 2 else bottom_navigation[index - 2]
+    with target_column:
+        is_active = st.session_state["active_calculation_module"] == label
+        if st.button(
+            f"{number}   {label}",
+            key=key,
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["active_calculation_module"] = label
+            st.rerun()
+
+active_module = st.session_state["active_calculation_module"]
 
 if active_module == "Wind pressure":
     render_section_heading(
