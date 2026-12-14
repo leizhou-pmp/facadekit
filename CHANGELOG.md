@@ -4,6 +4,8 @@
 
 - Published independent closed-form beam reference benchmarks for eccentric
   point loads, cantilevers, and two-span continuous beams.
+- Added traceable alloy/temper/thickness-band properties for selected aluminium
+  extrusions, with source provenance and a Streamlit lookup page.
 
 ## 0.2.0 - 2026-12-14
 
