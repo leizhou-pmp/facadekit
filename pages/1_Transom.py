@@ -4,10 +4,16 @@ import streamlit as st
 from facadekit.report import CalculationReport, render_pdf_report
 from facadekit.section import rectangular_hollow_section, rectangular_solid_section
 from facadekit.transom import transom_analysis
+from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
 
 st.set_page_config(page_title="FacadeKit | Transom", page_icon="🏢", layout="wide")
-st.title("Transom analysis")
-st.caption("Pressure-to-line-load calculation and elastic beam demand.")
+apply_app_theme()
+render_page_header(
+    "Transom analysis",
+    "Convert facade pressure into transom line load, then review elastic member response.",
+    "HORIZONTAL MEMBER DESIGN",
+)
+render_section_heading("Analysis inputs", "Define project, loading, material stiffness and the section idealisation.", "01 · INPUTS")
 
 left, right = st.columns(2)
 with left:
