@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose a calculation, workflow or documentation improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Engineering use case
+      description: Describe the component, design workflow and user need.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope and assumptions
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References and independent verification
+      description: Include standard edition and clause where applicable.
+    validations:
+      required: true

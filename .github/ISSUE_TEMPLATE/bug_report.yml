@@ -1,0 +1,42 @@
+name: Bug report
+description: Report a reproducible software or calculation issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include confidential project or client information."
+  - type: input
+    id: version
+    attributes:
+      label: FacadeKit version and commit
+      placeholder: "0.2.0 / commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Minimal reproducible inputs
+      description: Include values, units, support conditions and sign convention.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and verification source
+      description: Show an independent hand calculation, reference solution or benchmark.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result and reproduction steps
+    validations:
+      required: true
