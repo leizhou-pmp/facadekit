@@ -8,7 +8,7 @@ from facadekit.load_combinations import (
     combine_load_effects,
     load_effect_envelope,
 )
-from facadekit.report import CalculationReport, report_payload, render_pdf_report
+from facadekit.report import CalculationReport, render_pdf_report, report_payload
 from facadekit.transom import transom_analysis
 
 
