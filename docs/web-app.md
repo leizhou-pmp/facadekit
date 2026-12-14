@@ -1,9 +1,28 @@
-# Running the FacadeKit web app
+# Running and deploying the FacadeKit web app
 
-FacadeKit includes an optional Streamlit interface for using the alpha calculation
-modules without writing Python code.
+FacadeKit includes a Streamlit browser interface. There are two ways to use it:
 
-## Install
+- **Public web app:** deploy once to Streamlit Community Cloud, then open its URL in a browser. No local Python installation is needed for normal users.
+- **Local app:** run it on your own computer for private or development use.
+
+## Deploy a public web app
+
+The repository includes a root-level `requirements.txt` and Streamlit configuration
+for deployment.
+
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub.
+2. Select **Create app**.
+3. Choose repository `leizhou-pmp/facadekit`, branch `main`, and entrypoint file `app.py`.
+4. Optionally set an app subdomain, such as `facadekit`, if it is available.
+5. Select **Deploy**. Streamlit builds the environment from `requirements.txt`.
+6. When deployment completes, open the generated `*.streamlit.app` URL. Bookmark it and use it like any normal website.
+
+The first deployment is performed by the repository owner or a user with sufficient
+repository permissions. After deployment, pushes to the selected GitHub branch are
+automatically reflected in the deployed app. See the
+[official deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+
+## Local use
 
 From the repository root:
 
@@ -11,11 +30,6 @@ From the repository root:
 python -m venv .venv
 source .venv/bin/activate  # Windows PowerShell: .venv\\Scripts\\Activate.ps1
 python -m pip install -e ".[app,pdf]"
-```
-
-## Start
-
-```bash
 streamlit run app.py
 ```
 
@@ -30,8 +44,7 @@ The main app tabs include:
 2. **Mullion beam:** simply supported or cantilever beam analysis using a solid
    rectangular or RHS idealisation.
 3. **Continuous beam:** two to five spans in the current UI, with span-specific
-   full-span UDLs and a point load per span. The Python API accepts multiple point
-   loads and partial-span distributed loads.
+   full-span and partial-span distributed loads plus point loads.
 4. **Section properties:** geometric properties for a solid rectangle or RHS.
 
 The left navigation also contains:
@@ -39,11 +52,18 @@ The left navigation also contains:
 - **Transom:** pressure-to-line-load conversion, elastic beam demand checks and PDF export.
 - **Load combinations:** user-defined factors applied to user-entered scalar effects.
 - **Report builder:** generate a PDF record from verified input and result data.
+- **Aluminium materials:** lookup of selected extrusion mechanical properties.
 
-## Important limitations
+## Privacy and operational limitations
 
-The UI is a convenience interface over the Python calculation functions. It
-does not determine regional wind speeds, terrain factors, pressure coefficients,
+A public Community Cloud app can be opened by anyone who has its URL. This alpha
+version has no user login, project-level access control, or secure project database.
+Do not enter confidential client information, unpublished project data, personal
+information, or sensitive engineering documents. Generated files and session data
+should not be treated as a permanent project archive. Download and store required
+records in an approved location.
+
+The UI does not determine regional wind speeds, terrain factors, pressure coefficients,
 alloy design strengths, local buckling, connection capacity, or standard-specific
 ULS/SLS combinations.
 
