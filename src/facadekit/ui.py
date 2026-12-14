@@ -10,6 +10,8 @@ import streamlit as st
 if TYPE_CHECKING:
     from facadekit.beam_profile import BeamProfile
 
+UI_VERSION = 2
+
 
 def apply_app_theme() -> None:
     """Apply a unified, high-contrast dark architectural workbench theme."""
@@ -734,20 +736,18 @@ def _diagram_card(
     note: str = "Computed from active inputs — independently verify before design use.",
 ) -> None:
     """Render a labelled SVG diagram inside a dark engineering card."""
-    st.html(
-        f"""
-        <div class="fk-diagram-card">
-            <div class="fk-diagram-head">
-                <div>
-                    <div class="fk-diagram-title">{escape(title)}</div>
-                    <div class="fk-diagram-subtitle">{escape(subtitle)}</div>
-                </div>
-                <div class="fk-diagram-tag">{escape(tag)}</div>
-            </div>
-            {svg}
-            <div class="fk-diagram-note">{escape(note)}</div>
-        </div>
-        """
+    compact_svg = " ".join(line.strip() for line in svg.splitlines() if line.strip())
+    st.markdown(
+        '<div class="fk-diagram-card">'
+        '<div class="fk-diagram-head">'
+        f'<div><div class="fk-diagram-title">{escape(title)}</div>'
+        f'<div class="fk-diagram-subtitle">{escape(subtitle)}</div></div>'
+        f'<div class="fk-diagram-tag">{escape(tag)}</div>'
+        "</div>"
+        f"{compact_svg}"
+        f'<div class="fk-diagram-note">{escape(note)}</div>'
+        "</div>",
+        unsafe_allow_html=True,
     )
 
 
