@@ -24,32 +24,35 @@ st.warning(
     "design basis and verify load categories and simultaneity independently."
 )
 
-count = st.number_input("Number of load cases", min_value=2, max_value=4, value=2)
-names = []
-factors = {}
-effects = {}
-cols = st.columns(int(count))
-for i, col in enumerate(cols):
-    with col:
-        st.markdown(f"**Load case {i + 1}**")
-        name = st.text_input(
-            "Case name", ["G", "W", "Q", "Other"][i], key=f"case_name_{i}"
-        )
-        factor = st.number_input(
-            "Combination factor", value=1.0, step=0.1, key=f"factor_{i}"
-        )
-        moment = st.number_input("Moment (kN·m)", value=0.0, step=0.5, key=f"moment_{i}")
-        shear = st.number_input("Shear (kN)", value=0.0, step=0.5, key=f"shear_{i}")
-        deflection = st.number_input(
-            "Deflection (mm)", value=0.0, step=0.5, key=f"deflection_{i}"
-        )
-        names.append(name)
-        factors[name] = float(factor)
-        effects[name] = {
-            "Moment_kNm": float(moment),
-            "Shear_kN": float(shear),
-            "Deflection_mm": float(deflection),
-        }
+with st.container(border=True):
+    st.markdown("**Load case inputs**")
+    count = st.number_input("Number of load cases", min_value=2, max_value=4, value=2)
+    names = []
+    factors = {}
+    effects = {}
+    cols = st.columns(int(count))
+    for i, col in enumerate(cols):
+        with col:
+            st.markdown(f"**Load case {i + 1}**")
+            name = st.text_input(
+                "Case name", ["G", "W", "Q", "Other"][i], key=f"case_name_{i}"
+            )
+            factor = st.number_input(
+                "Combination factor", value=1.0, step=0.1, key=f"factor_{i}"
+            )
+            moment = st.number_input("Moment (kN·m)", value=0.0, step=0.5, key=f"moment_{i}")
+            shear = st.number_input("Shear (kN)", value=0.0, step=0.5, key=f"shear_{i}")
+            deflection = st.number_input(
+                "Deflection (mm)", value=0.0, step=0.5, key=f"deflection_{i}"
+            )
+            names.append(name)
+            factors[name] = float(factor)
+            effects[name] = {
+                "Moment_kNm": float(moment),
+                "Shear_kN": float(shear),
+                "Deflection_mm": float(deflection),
+            }
+
 
 if st.button("Calculate combination", type="primary"):
     try:
