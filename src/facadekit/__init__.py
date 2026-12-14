@@ -14,15 +14,15 @@ from facadekit.beam import (
     continuous_beam,
     simply_supported_beam,
 )
-from facadekit.materials import (
-    AluminiumExtrusionMaterial,
-    get_aluminium_extrusion_material,
-    list_aluminium_extrusion_materials,
-)
 from facadekit.load_combinations import (
     LoadCombination,
     combine_load_effects,
     load_effect_envelope,
+)
+from facadekit.materials import (
+    AluminiumExtrusionMaterial,
+    get_aluminium_extrusion_material,
+    list_aluminium_extrusion_materials,
 )
 from facadekit.report import CalculationReport, render_pdf_report
 from facadekit.section import (
