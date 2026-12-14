@@ -96,7 +96,7 @@ For example, (n=250) represents an (L/250) limit. The appropriate limit depends 
 
 The current beam module does not model:
 
-- continuous beams, multi-span systems, or partial-span UDLs;
+- partial-span UDLs, support settlement, and rotational spring supports; the multi-span solver is documented separately in [continuous beam analysis](continuous-beam.md);
 - multiple point loads;
 - variable or non-prismatic sections;
 - shear deformation, torsion, warping, lateral-torsional buckling, or local buckling;
