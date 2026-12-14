@@ -9,56 +9,57 @@ This module implements elastic Euler-Bernoulli beam equations for two basic idea
 Supports are idealised as a pin and roller. Supported loading is:
 
 - uniformly distributed load over the full span;
-- a concentrated load at midspan;
+- one concentrated load at any position between the supports;
 - a combination of the two.
 
-For span (L), uniformly distributed load (w), midspan point load (P), elastic modulus (E), and second moment of area (I):
+For span (L), uniformly distributed load (w), point load (P) at distance (a) from the left support, (b=L-a), elastic modulus (E), and second moment of area (I):
 
 [
-R_A=R_B=\frac{wL+P}{2}
+R_A=\frac{wL}{2}+\frac{Pb}{L}
+\qquad
+R_B=\frac{wL}{2}+\frac{Pa}{L}
 ]
+
+The bending moment at a section (x) from the left support is:
 
 [
-V_{max}=R_A
+M(x)=R_Ax-\frac{wx^2}{2}-P\max(0,x-a)
 ]
 
-[
-M_{max}=\frac{wL^2}{8}+\frac{PL}{4}
-]
+The maximum moment is found by checking the point-load position, the supports, and any locations where the shear force changes sign.
 
-[
-\delta_{max}=\frac{5wL^4}{384EI}+\frac{PL^3}{48EI}
-]
-
-Maximum bending moment and deflection occur at midspan for these symmetric load cases.
+For deflection, the module superimposes the full-span UDL solution and the piecewise point-load solution. The maximum deflection location is found numerically by solving the zero-slope condition using bisection. For symmetric load cases, it is at midspan; for eccentric point loads it generally is not.
 
 ### Cantilever beam
 
 One end is fixed and the other is free. Supported loading is:
 
 - uniformly distributed load over the full span;
-- a concentrated load at the free end;
+- one concentrated load at any position along the cantilever;
 - a combination of the two.
+
+For a point load (P) at distance (a) from the fixed support:
 
 [
 V_{fixed}=wL+P
 ]
 
 [
-M_{fixed}=\frac{wL^2}{2}+PL
+M_{fixed}=\frac{wL^2}{2}+Pa
 ]
 
 [
-\delta_{tip}=\frac{wL^4}{8EI}+\frac{PL^3}{3EI}
+\delta_{tip}=\frac{wL^4}{8EI}
++\frac{Pa^2(3L-a)}{6EI}
 ]
 
-Maximum shear and bending moment occur at the fixed end; maximum deflection occurs at the free end.
+The maximum bending moment occurs at the fixed support. For downward loads, maximum deflection occurs at the free end.
 
 ## Units and sign convention
 
 | Quantity | Unit |
 |---|---|
-| Span | m |
+| Span and point-load position | m |
 | Uniform load | N/m |
 | Point load | N |
 | Elastic modulus | Pa (N/m²) |
@@ -69,7 +70,7 @@ Maximum shear and bending moment occur at the fixed end; maximum deflection occu
 | Section modulus | m³ |
 | Bending stress | MPa |
 
-Loads are entered as non-negative downward magnitudes. Results report reaction and response magnitudes; they do not preserve the sign of a wind load case. Analyse inward and outward load cases separately using their magnitudes, and retain load-case direction in the project calculation record.
+Loads are entered as non-negative downward magnitudes. Results report reaction and response magnitudes; they do not preserve the sign of a wind load case. Analyse inward and outward wind load cases separately using their magnitudes, and retain load-case direction in the project calculation record.
 
 ## Section bending stress
 
@@ -83,7 +84,7 @@ where (S) is the elastic section modulus. The result is converted to MPa. An opt
 
 ## Deflection limit
 
-The helper `check_deflection` compares the calculated deflection with a user-supplied span ratio:
+The helper `check_deflection` compares the calculated maximum deflection with a user-supplied span ratio:
 
 [
 \delta_{allow}=\frac{L}{n}
@@ -95,8 +96,8 @@ For example, (n=250) represents an (L/250) limit. The appropriate limit depends 
 
 The current beam module does not model:
 
-- continuous beams, multi-span systems, or partial-span loading;
-- point loads at arbitrary positions;
+- continuous beams, multi-span systems, or partial-span UDLs;
+- multiple point loads;
 - variable or non-prismatic sections;
 - shear deformation, torsion, warping, lateral-torsional buckling, or local buckling;
 - connection flexibility, bracket eccentricity, or support settlement;
