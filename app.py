@@ -17,6 +17,7 @@ from facadekit.beam import (
     simply_supported_beam,
 )
 from facadekit.section import rectangular_hollow_section, rectangular_solid_section
+from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
 from facadekit.wind import (
     mullion_line_load_kN_per_m,
     net_facade_pressure,
@@ -25,8 +26,12 @@ from facadekit.wind import (
 )
 
 st.set_page_config(page_title="FacadeKit", page_icon="🏢", layout="wide")
-st.title("FacadeKit")
-st.caption("Open-source facade engineering calculations | Alpha")
+apply_app_theme()
+render_page_header(
+    "FacadeKit",
+    "A calmer, clearer workspace for facade load assessment, member analysis and engineering records.",
+    "FACADE ENGINEERING TOOLKIT",
+)
 
 st.warning(
     "Engineering aid only. Check all inputs, load cases, section properties, "
@@ -66,7 +71,11 @@ wind_tab, beam_tab, continuous_tab, section_tab = st.tabs(
 )
 
 with wind_tab:
-    st.subheader("Wind pressure and facade load effects")
+    render_section_heading(
+        "Wind pressure and facade load effects",
+        "Translate user-defined wind parameters into panel forces and mullion line loads.",
+        "01 · WIND ACTIONS",
+    )
     left, right = st.columns(2)
     with left:
         speed = st.number_input("Wind speed (m/s)", min_value=0.0, value=40.0, step=1.0)
@@ -109,7 +118,11 @@ with wind_tab:
     )
 
 with beam_tab:
-    st.subheader("Elastic mullion beam idealisation")
+    render_section_heading(
+        "Elastic mullion beam idealisation",
+        "Review the response of a simply supported or cantilever mullion under the entered loads.",
+        "02 · MEMBER ANALYSIS",
+    )
     st.info(
         "Loads are entered as downward magnitudes. Analyse inward and outward "
         "wind load cases separately. The model assumes a prismatic, linearly "
@@ -202,7 +215,11 @@ with beam_tab:
         st.error(f"Input error: {error}")
 
 with continuous_tab:
-    st.subheader("Multi-span continuous mullion idealisation")
+    render_section_heading(
+        "Multi-span continuous mullion idealisation",
+        "Analyse support reactions and elastic member response across two to five connected spans.",
+        "03 · CONTINUOUS SYSTEMS",
+    )
     st.info(
         "All supports restrain vertical displacement and allow continuous rotation. "
         "The solver assumes constant EI, rigid joints, and downward load magnitudes."
@@ -386,7 +403,11 @@ with continuous_tab:
         st.error(f"Input error: {error}")
 
 with section_tab:
-    st.subheader("Geometric section properties")
+    render_section_heading(
+        "Geometric section properties",
+        "Calculate basic geometric properties for idealised rectangular and RHS sections.",
+        "04 · SECTION LIBRARY",
+    )
     left, right = st.columns(2)
     with left:
         section_shape = st.selectbox(
