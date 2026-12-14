@@ -15,29 +15,32 @@ render_page_header(
 )
 render_section_heading("Analysis inputs", "Define project, loading, material stiffness and the section idealisation.", "01 · INPUTS")
 
-left, right = st.columns(2)
-with left:
-    project = st.text_input("Project name", "Example project")
-    span = st.number_input("Transom span (m)", min_value=0.1, value=2.4, step=0.1)
-    pressure = st.number_input("Net facade pressure (Pa)", value=-900.0, step=50.0)
-    tributary_height = st.number_input(
-        "Tributary height (m)", min_value=0.01, value=1.5, step=0.1
-    )
-    modulus_gpa = st.number_input("Elastic modulus (GPa)", min_value=0.001, value=70.0)
-with right:
-    shape = st.selectbox("Section idealisation", ["RHS", "Solid rectangle"])
-    width_mm = st.number_input("Outside width (mm)", min_value=1.0, value=80.0)
-    height_mm = st.number_input("Outside height (mm)", min_value=1.0, value=100.0)
-    thickness_mm = 4.0
-    if shape == "RHS":
-        thickness_mm = st.number_input("Wall thickness (mm)", min_value=0.5, value=4.0)
-    limit = st.selectbox("Deflection limit", [200, 250, 300, 360, 500], index=1)
-    check_capacity = st.checkbox("Compare with a user-specified allowable stress")
-    allowable = None
-    if check_capacity:
-        allowable = st.number_input(
-            "Allowable bending stress (MPa)", min_value=0.1, value=80.0
+with st.container(border=True):
+    st.markdown("**Transom inputs**")
+    left, right = st.columns(2)
+    with left:
+        project = st.text_input("Project name", "Example project")
+        span = st.number_input("Transom span (m)", min_value=0.1, value=2.4, step=0.1)
+        pressure = st.number_input("Net facade pressure (Pa)", value=-900.0, step=50.0)
+        tributary_height = st.number_input(
+            "Tributary height (m)", min_value=0.01, value=1.5, step=0.1
         )
+        modulus_gpa = st.number_input("Elastic modulus (GPa)", min_value=0.001, value=70.0)
+    with right:
+        shape = st.selectbox("Section idealisation", ["RHS", "Solid rectangle"])
+        width_mm = st.number_input("Outside width (mm)", min_value=1.0, value=80.0)
+        height_mm = st.number_input("Outside height (mm)", min_value=1.0, value=100.0)
+        thickness_mm = 4.0
+        if shape == "RHS":
+            thickness_mm = st.number_input("Wall thickness (mm)", min_value=0.5, value=4.0)
+        limit = st.selectbox("Deflection limit", [200, 250, 300, 360, 500], index=1)
+        check_capacity = st.checkbox("Compare with a user-specified allowable stress")
+        allowable = None
+        if check_capacity:
+            allowable = st.number_input(
+                "Allowable bending stress (MPa)", min_value=0.1, value=80.0
+            )
+
 
 try:
     if shape == "RHS":
