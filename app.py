@@ -23,8 +23,9 @@ import facadekit.ui
 import facadekit.wind
 
 _SRC_DIR = str(Path(__file__).resolve().parent / "src")
-if not hasattr(facadekit.section, "i_section") or not hasattr(
-    facadekit.ui, "render_beam_diagrams"
+if (
+    not hasattr(facadekit.section, "i_section")
+    or getattr(facadekit.ui, "UI_VERSION", 0) < 2
 ):
     if _SRC_DIR in sys.path:
         sys.path.remove(_SRC_DIR)
