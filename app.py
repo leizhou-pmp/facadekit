@@ -17,7 +17,15 @@ from facadekit.beam import (
     simply_supported_beam,
 )
 from facadekit.section import rectangular_hollow_section, rectangular_solid_section
-from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
+from facadekit.ui import (
+    apply_app_theme,
+    render_beam_visual,
+    render_continuous_beam_visual,
+    render_page_header,
+    render_section_heading,
+    render_section_visual,
+    render_wind_facade_visual,
+)
 from facadekit.wind import (
     mullion_line_load_kN_per_m,
     net_facade_pressure,
@@ -123,6 +131,8 @@ with wind_tab:
             "Coefficients and reference pressures are user inputs, not code-derived values."
         )
 
+    render_wind_facade_visual(pressure)
+
 
 with beam_tab:
     render_section_heading(
@@ -220,6 +230,13 @@ with beam_tab:
         st.caption(
             "Bending stress is an elastic demand only. No alloy/temper strength, "
             "resistance factor, local buckling, shear capacity, or connection check is applied."
+        )
+        render_beam_visual(
+            span,
+            model,
+            beam.max_deflection_m * 1_000.0,
+            udl_kn_m,
+            point_load_kn,
         )
     except (TypeError, ValueError) as error:
         st.error(f"Input error: {error}")
@@ -412,6 +429,10 @@ with continuous_tab:
             "Hogging moment is negative; sagging moment is positive. "
             "All output remains an elastic analysis, not a code capacity check."
         )
+        render_continuous_beam_visual(
+            len(result.spans),
+            max(span_result.max_deflection_m for span_result in result.spans) * 1_000.0,
+        )
     except (TypeError, ValueError) as error:
         st.error(f"Input error: {error}")
 
@@ -453,6 +474,12 @@ with section_tab:
             section_shape, section_width, section_height, section_thickness
         )
         show_section_properties(properties)
+        render_section_visual(
+            section_shape,
+            section_width,
+            section_height,
+            section_thickness,
+        )
         st.write(
             {
                 "Centroid x (mm)": properties.centroid_x_m * 1_000.0,
