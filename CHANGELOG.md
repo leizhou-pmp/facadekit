@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Published independent closed-form beam reference benchmarks for eccentric
+  point loads, cantilevers, and two-span continuous beams.
+
 ## 0.2.0 - 2026-12-14
 
 - Added partial-span uniform distributed loads for continuous beams using exact
