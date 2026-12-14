@@ -2,24 +2,24 @@
 
 **An open-source Python toolkit for facade engineering calculations.**
 
-FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The first development milestone covers general wind-pressure relationships for facade panels and supporting members.
+FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The project currently provides basic wind-pressure calculations and elastic beam analysis for common facade-member idealisations.
 
-> **Engineering notice:** FacadeKit is an early-stage engineering aid, not a substitute for project-specific design, a competent engineer's review, or applicable codes and standards. The current wind module calculates pressure and load effects from user-supplied wind speeds, reference pressures, and coefficients. It does **not** determine code design wind speed, terrain multipliers, aerodynamic coefficients, internal pressure coefficients, or code compliance.
+> **Engineering notice:** FacadeKit is an early-stage engineering aid, not a substitute for project-specific design, a competent engineer's review, or applicable codes and standards. Results depend on user-supplied loads, material properties, section properties, boundary conditions, and acceptance limits. FacadeKit does not currently claim compliance with AS/NZS 1170.2, AS/NZS 1664, or any other design standard.
 
-## Current status
+## Current capabilities
 
-- [x] Python package skeleton
-- [x] Input validation and unit-aware APIs
 - [x] Basic velocity pressure: q = 0.5 ρ V²
-- [x] Net facade pressure from external and internal components
-- [x] Panel resultant force
-- [x] Mullion tributary-width line load
-- [x] Automated tests and continuous integration
+- [x] Net facade pressure from user-supplied external and internal coefficients
+- [x] Panel resultant force and mullion tributary-width line load
+- [x] Simply supported beam: full-span UDL and midspan point load
+- [x] Cantilever beam: full-span UDL and free-end point load
+- [x] Elastic bending stress and user-defined deflection limit checks
+- [x] Automated tests and GitHub Actions CI
 - [ ] AS/NZS 1170.2 wind actions adapter (planned; requires verified edition-specific implementation)
-- [ ] Mullion and transom structural analysis (planned)
-- [ ] Aluminium section properties database (planned)
-- [ ] Engineering report generation (planned)
-- [ ] Streamlit interface (planned)
+- [ ] Continuous beams and partial-span load cases
+- [ ] Aluminium section properties database
+- [ ] Transom analysis and connection checks
+- [ ] Engineering report generation and Streamlit interface
 
 ## Installation
 
@@ -29,39 +29,34 @@ Requires Python 3.10 or newer.
 python -m pip install -e ".[dev]"
 ```
 
-## Quick start
+## Quick start: wind pressure
 
 ```python
-from facadekit.wind import (
-    mullion_line_load_kN_per_m,
-    net_facade_pressure,
-    panel_resultant_force_kN,
-    velocity_pressure,
-)
+from facadekit.wind import velocity_pressure, net_facade_pressure
 
 q = velocity_pressure(wind_speed=40.0)  # 980 Pa at ρ = 1.225 kg/m³
-p = net_facade_pressure(
-    external_velocity_pressure_pa=q,
-    external_pressure_coefficient=-0.8,
-    internal_pressure_coefficient=0.2,
+p = net_facade_pressure(q, external_pressure_coefficient=-0.8,
+                        internal_pressure_coefficient=0.2)
+print(f"{p:.0f} Pa")  # -980 Pa
+```
+
+## Quick start: mullion beam
+
+```python
+from facadekit.beam import simply_supported_beam, check_deflection
+
+result = simply_supported_beam(
+    span_m=3.6,
+    elastic_modulus_pa=70e9,
+    second_moment_area_m4=8.0e-6,
+    udl_n_per_m=1_470.0,
 )
-panel_force = panel_resultant_force_kN(p, panel_area_m2=3.6)
-mullion_load = mullion_line_load_kN_per_m(p, tributary_width_m=1.5)
-
-print(f"Net pressure: {p:.0f} Pa")
-print(f"Panel resultant: {panel_force:.3f} kN")
-print(f"Mullion line load: {mullion_load:.3f} kN/m")
+print(f"Maximum moment: {result.max_bending_moment_nm / 1000:.3f} kN·m")
+print(f"Maximum deflection: {result.max_deflection_m * 1000:.2f} mm")
+print(check_deflection(result, span_to_deflection_limit=250).passes)
 ```
 
-Expected output:
-
-```text
-Net pressure: -980 Pa
-Panel resultant: -3.528 kN
-Mullion line load: -1.470 kN/m
-```
-
-See [Wind calculation notes](docs/wind-loads.md) for equations, assumptions, sign convention, and limitations.
+See [wind calculation notes](docs/wind-loads.md) and [mullion beam analysis](docs/mullion-analysis.md) for equations, units, assumptions, and limitations.
 
 ## Development
 
