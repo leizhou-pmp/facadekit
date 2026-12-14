@@ -1,8 +1,8 @@
 """Elastic beam calculations for basic facade mullion idealisations.
 
 Supported cases:
-- Simply supported beam with full-span UDL and/or a midspan point load.
-- Cantilever beam with full-span UDL and/or a point load at the free end.
+- Simply supported beam with full-span UDL and one point load at any position.
+- Cantilever beam with full-span UDL and one point load along the cantilever.
 
 Loads are non-negative magnitudes in the downward direction. Results are
 reported as magnitudes (support reactions upward; deflection downward).
@@ -35,12 +35,19 @@ def _non_negative(name: str, value: float) -> float:
     return result
 
 
+def _point_position(name: str, value: float, span: float) -> float:
+    position = _finite_real(name, value)
+    if not 0.0 <= position <= span:
+        raise ValueError(f"{name} must be between zero and span_m")
+    return position
+
+
 @dataclass(frozen=True)
 class BeamResult:
-    """Results for a symmetric basic beam load case.
+    """Results for an elastic beam load case.
 
-    All force values are in newtons (N), moments in newton-metres (N·m),
-    deflection and locations in metres (m).
+    Forces are in newtons (N), moments in newton-metres (N·m), and
+    deflections and locations in metres (m).
     """
 
     model: str
@@ -51,6 +58,7 @@ class BeamResult:
     fixed_end_moment_nm: float | None
     max_shear_force_n: float
     max_bending_moment_nm: float
+    max_bending_moment_location_m: float
     max_deflection_m: float
     max_deflection_location_m: float
 
@@ -75,50 +83,184 @@ class DeflectionCheck:
     passes: bool
 
 
+def _simply_supported_deflection(
+    x: float,
+    span: float,
+    point_position: float,
+    udl: float,
+    point_load: float,
+    elastic_modulus: float,
+    inertia: float,
+) -> float:
+    """Downward deflection at x under full UDL and one point load."""
+    value = (
+        udl * x * (span**3 - 2.0 * span * x**2 + x**3)
+        / (24.0 * elastic_modulus * inertia)
+    )
+    a = point_position
+    b = span - a
+    if x <= a:
+        value += (
+            point_load * b * x * (span**2 - b**2 - x**2)
+            / (6.0 * span * elastic_modulus * inertia)
+        )
+    else:
+        remaining = span - x
+        value += (
+            point_load * a * remaining * (span**2 - a**2 - remaining**2)
+            / (6.0 * span * elastic_modulus * inertia)
+        )
+    return value
+
+
+def _simply_supported_slope(
+    x: float,
+    span: float,
+    point_position: float,
+    udl: float,
+    point_load: float,
+    elastic_modulus: float,
+    inertia: float,
+) -> float:
+    """Derivative of downward deflection with respect to x."""
+    value = (
+        udl * (span**3 - 6.0 * span * x**2 + 4.0 * x**3)
+        / (24.0 * elastic_modulus * inertia)
+    )
+    a = point_position
+    b = span - a
+    if x <= a:
+        value += (
+            point_load * b * (span**2 - b**2 - 3.0 * x**2)
+            / (6.0 * span * elastic_modulus * inertia)
+        )
+    else:
+        remaining = span - x
+        value -= (
+            point_load * a * (span**2 - a**2 - 3.0 * remaining**2)
+            / (6.0 * span * elastic_modulus * inertia)
+        )
+    return value
+
+
 def simply_supported_beam(
     span_m: float,
     elastic_modulus_pa: float,
     second_moment_area_m4: float,
     udl_n_per_m: float = 0.0,
     midspan_point_load_n: float = 0.0,
+    point_load_position_m: float | None = None,
 ) -> BeamResult:
-    """Analyse a simply supported beam under symmetric vertical loading.
+    """Analyse a simply supported beam under a full-span UDL and one point load.
 
-    Loads:
-        - Full-span uniformly distributed load (N/m).
-        - Point load at midspan (N).
+    Args:
+        span_m: Support-to-support span (m).
+        elastic_modulus_pa: Young's modulus (Pa).
+        second_moment_area_m4: Second moment of area about the bending axis (m⁴).
+        udl_n_per_m: Full-span downward UDL (N/m).
+        midspan_point_load_n: Downward point-load magnitude (N). The legacy
+            parameter name is retained for compatibility; when
+            point_load_position_m is provided, the load acts at that position.
+        point_load_position_m: Distance from the left support (m). Defaults
+            to span_m / 2 for backward compatibility. The allowed range is
+            zero to span_m inclusive.
 
-    Equations use linear superposition:
-        R_left = R_right = (wL + P) / 2
-        M_max = wL²/8 + PL/4
-        δ_max = 5wL⁴/(384EI) + PL³/(48EI)
+    Returns:
+        BeamResult with reactions, maximum internal shear and sagging moment,
+        and the maximum downward deflection and its location.
 
-    Downward load and deflection are treated as positive magnitudes.
+    The point-load deflection is evaluated from the piecewise Euler-Bernoulli
+    solution. The maximum deflection location is found by bisection on the
+    slope, which is monotonic for the supported downward loading patterns.
     """
     span = _positive("span_m", span_m)
     modulus = _positive("elastic_modulus_pa", elastic_modulus_pa)
     inertia = _positive("second_moment_area_m4", second_moment_area_m4)
     udl = _non_negative("udl_n_per_m", udl_n_per_m)
     point_load = _non_negative("midspan_point_load_n", midspan_point_load_n)
+    position_value = span / 2.0 if point_load_position_m is None else point_load_position_m
+    position = _point_position("point_load_position_m", position_value, span)
 
-    reaction = (udl * span + point_load) / 2.0
-    max_moment = udl * span**2 / 8.0 + point_load * span / 4.0
-    max_deflection = (
-        5.0 * udl * span**4 / (384.0 * modulus * inertia)
-        + point_load * span**3 / (48.0 * modulus * inertia)
+    left_reaction = udl * span / 2.0 + point_load * (span - position) / span
+    right_reaction = udl * span / 2.0 + point_load * position / span
+
+    def moment_at(x: float) -> float:
+        return (
+            left_reaction * x
+            - udl * x**2 / 2.0
+            - point_load * max(0.0, x - position)
+        )
+
+    moment_candidates = [0.0, position, span]
+    if udl > 0.0:
+        before_load_root = left_reaction / udl
+        after_load_root = (left_reaction - point_load) / udl
+        if 0.0 <= before_load_root <= position:
+            moment_candidates.append(before_load_root)
+        if position <= after_load_root <= span:
+            moment_candidates.append(after_load_root)
+
+    moment_location = max(moment_candidates, key=moment_at)
+    maximum_moment = moment_at(moment_location)
+
+    shear_candidates: list[float] = []
+    if position > 0.0:
+        shear_candidates.extend(
+            [left_reaction, left_reaction - udl * position]
+        )
+    if position < span:
+        shear_candidates.extend(
+            [
+                left_reaction - udl * position - point_load,
+                left_reaction - udl * span - point_load,
+            ]
+        )
+    maximum_shear = max((abs(value) for value in shear_candidates), default=0.0)
+
+    slope_at_left = _simply_supported_slope(
+        0.0, span, position, udl, point_load, modulus, inertia
     )
+    slope_at_right = _simply_supported_slope(
+        span, span, position, udl, point_load, modulus, inertia
+    )
+    if slope_at_left <= 0.0 or slope_at_right >= 0.0:
+        deflection_location = 0.0
+        maximum_deflection = 0.0
+    else:
+        lower = 0.0
+        upper = span
+        for _ in range(80):
+            middle = (lower + upper) / 2.0
+            slope = _simply_supported_slope(
+                middle, span, position, udl, point_load, modulus, inertia
+            )
+            if slope > 0.0:
+                lower = middle
+            else:
+                upper = middle
+        deflection_location = (lower + upper) / 2.0
+        maximum_deflection = _simply_supported_deflection(
+            deflection_location,
+            span,
+            position,
+            udl,
+            point_load,
+            modulus,
+            inertia,
+        )
 
     return BeamResult(
         model="simply_supported",
         span_m=span,
-        left_reaction_n=reaction,
-        right_reaction_n=reaction,
+        left_reaction_n=left_reaction,
+        right_reaction_n=right_reaction,
         fixed_reaction_n=None,
         fixed_end_moment_nm=None,
-        max_shear_force_n=reaction,
-        max_bending_moment_nm=max_moment,
-        max_deflection_m=max_deflection,
-        max_deflection_location_m=span / 2.0,
+        max_shear_force_n=maximum_shear,
+        max_bending_moment_nm=maximum_moment,
+        max_bending_moment_location_m=moment_location,
+        max_deflection_m=maximum_deflection,
+        max_deflection_location_m=deflection_location,
     )
 
 
@@ -128,27 +270,41 @@ def cantilever_beam(
     second_moment_area_m4: float,
     udl_n_per_m: float = 0.0,
     tip_point_load_n: float = 0.0,
+    point_load_position_m: float | None = None,
 ) -> BeamResult:
-    """Analyse a cantilever under full-span UDL and/or free-end point load.
+    """Analyse a cantilever under full-span UDL and one point load.
 
-    Equations use linear superposition:
-        V_fixed = wL + P
-        M_fixed = wL²/2 + PL
-        δ_tip = wL⁴/(8EI) + PL³/(3EI)
+    Args:
+        span_m: Fixed-support-to-free-end length (m).
+        elastic_modulus_pa: Young's modulus (Pa).
+        second_moment_area_m4: Second moment of area about the bending axis (m⁴).
+        udl_n_per_m: Full-span downward UDL (N/m).
+        tip_point_load_n: Downward point-load magnitude (N). The legacy
+            parameter name is retained; when point_load_position_m is
+            provided, the load acts at that distance from the fixed support.
+        point_load_position_m: Distance from fixed support (m). Defaults to
+            span_m, preserving the previous free-end point-load behaviour.
 
-    Downward load and deflection are treated as positive magnitudes.
+    Returns:
+        BeamResult with fixed reaction, fixed-end moment, maximum internal
+        shear and moment, and free-end deflection.
     """
     span = _positive("span_m", span_m)
     modulus = _positive("elastic_modulus_pa", elastic_modulus_pa)
     inertia = _positive("second_moment_area_m4", second_moment_area_m4)
     udl = _non_negative("udl_n_per_m", udl_n_per_m)
     point_load = _non_negative("tip_point_load_n", tip_point_load_n)
+    position_value = span if point_load_position_m is None else point_load_position_m
+    position = _point_position("point_load_position_m", position_value, span)
 
     fixed_reaction = udl * span + point_load
-    fixed_moment = udl * span**2 / 2.0 + point_load * span
+    fixed_moment = udl * span**2 / 2.0 + point_load * position
+    internal_point_shear = point_load if position > 0.0 else 0.0
+    maximum_shear = udl * span + internal_point_shear
     tip_deflection = (
         udl * span**4 / (8.0 * modulus * inertia)
-        + point_load * span**3 / (3.0 * modulus * inertia)
+        + point_load * position**2 * (3.0 * span - position)
+        / (6.0 * modulus * inertia)
     )
 
     return BeamResult(
@@ -158,8 +314,9 @@ def cantilever_beam(
         right_reaction_n=None,
         fixed_reaction_n=fixed_reaction,
         fixed_end_moment_nm=fixed_moment,
-        max_shear_force_n=fixed_reaction,
+        max_shear_force_n=maximum_shear,
         max_bending_moment_nm=fixed_moment,
+        max_bending_moment_location_m=0.0,
         max_deflection_m=tip_deflection,
         max_deflection_location_m=span,
     )
