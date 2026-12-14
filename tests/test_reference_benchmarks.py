@@ -131,5 +131,5 @@ def test_reference_two_equal_spans_with_udl_on_first_span_only():
         -intensity * span**2 / 16.0
     )
     assert result.spans[1].left_end_moment_nm == pytest.approx(
-        -intensity * span**2 / 24.0
+        -intensity * span**2 / 16.0
     )
