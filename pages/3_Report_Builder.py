@@ -24,17 +24,18 @@ render_page_header(
 )
 render_report_workflow()
 
-st.columns(3)[0].markdown(
+stat_columns = st.columns(3)
+stat_columns[0].markdown(
     '<div class="fk-report-small-stat"><span>DOCUMENT FORMAT</span>'
     '<strong>A4 · PDF</strong></div>',
     unsafe_allow_html=True,
 )
-st.columns(3)[1].markdown(
+stat_columns[1].markdown(
     '<div class="fk-report-small-stat"><span>CONTENT STRUCTURE</span>'
     '<strong>Inputs · Results · Assumptions</strong></div>',
     unsafe_allow_html=True,
 )
-st.columns(3)[2].markdown(
+stat_columns[2].markdown(
     '<div class="fk-report-small-stat"><span>INTENDED USE</span>'
     '<strong>Engineering review record</strong></div>',
     unsafe_allow_html=True,
