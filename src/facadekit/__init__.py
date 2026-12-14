@@ -2,15 +2,15 @@
 
 from facadekit.beam import (
     BeamPointLoad,
-    ContinuousBeamResult,
-    ContinuousSpanResult,
     BeamResult,
     BendingStressCheck,
+    ContinuousBeamResult,
+    ContinuousSpanResult,
     DeflectionCheck,
     cantilever_beam,
-    continuous_beam,
     check_bending_stress,
     check_deflection,
+    continuous_beam,
     simply_supported_beam,
 )
 from facadekit.section import (
