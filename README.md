@@ -22,10 +22,11 @@ user-defined load-effect combinations, and structured PDF calculation reports.
 - [x] Multi-span continuous beam with full- and partial-span UDLs and multiple point loads
 - [x] Elastic bending stress and user-defined deflection-limit checks
 - [x] Solid rectangular, RHS, and composite rectangular section properties
+- [x] Traceable minimum mechanical-property lookup for selected aluminium extrusions
 - [x] Pressure-derived transom line load and elastic demand analysis
 - [x] Generic load-effect combinations and component-wise envelopes
 - [x] Structured calculation report payload and optional PDF export
-- [x] Streamlit interface with wind, beam, transom, load-combination, and report pages
+- [x] Streamlit interface with wind, beam, transom, load-combination, material, and report pages
 - [x] Automated tests and GitHub Actions CI
 
 Not implemented: code-specific wind-speed/pressure coefficient derivation,
@@ -119,6 +120,7 @@ jurisdiction-specific ULS/SLS factors.
 - [Mullion beam analysis](docs/mullion-analysis.md)
 - [Continuous beam analysis](docs/continuous-beam.md)
 - [Independent beam reference benchmarks](docs/reference-benchmarks.md)
+- [Aluminium extrusion material properties](docs/aluminium-materials.md)
 - [Partial-span distributed loads](docs/partial-distributed-loads.md)
 - [Load combinations](docs/load-combinations.md)
 - [Transom analysis](docs/transom-analysis.md)
