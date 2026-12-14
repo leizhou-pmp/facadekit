@@ -16,7 +16,11 @@ render_page_header(
     "Look up selected minimum mechanical properties with a visible source trail.",
     "MATERIAL REFERENCE",
 )
-render_section_heading("Material property lookup", "Select the alloy, temper and specimen thickness to retrieve the corresponding source band.", "01 · MATERIAL SELECTION")
+render_section_heading(
+    "Material property lookup",
+    "Select the alloy, temper and specimen thickness to retrieve the corresponding source band.",
+    "01 · MATERIAL SELECTION",
+)
 
 st.warning(
     "Material-property lookup only. This page does not calculate AS/NZS 1664 "
