@@ -13,7 +13,11 @@ render_page_header(
     "Convert facade pressure into transom line load, then review elastic member response.",
     "HORIZONTAL MEMBER DESIGN",
 )
-render_section_heading("Analysis inputs", "Define project, loading, material stiffness and the section idealisation.", "01 · INPUTS")
+render_section_heading(
+    "Analysis inputs",
+    "Define project, loading, material stiffness and the section idealisation.",
+    "01 · INPUTS",
+)
 
 with st.container(border=True):
     st.markdown("**Transom inputs**")
