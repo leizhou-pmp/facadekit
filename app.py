@@ -21,6 +21,7 @@ from facadekit.ui import (
     apply_app_theme,
     render_beam_visual,
     render_continuous_beam_visual,
+    render_engineering_notice,
     render_page_header,
     render_section_heading,
     render_section_visual,
@@ -42,10 +43,10 @@ render_page_header(
     "FACADE ENGINEERING TOOLKIT",
 )
 
-st.warning(
-    "Engineering aid only. Check all inputs, load cases, section properties, "
-    "material data, design criteria, and applicable standards independently. "
-    "The current tools do not claim code compliance."
+render_engineering_notice(
+    "Engineering aid only. Independently verify inputs, load cases, section and "
+    "material properties, design criteria and applicable standards. "
+    "FacadeKit does not claim code compliance."
 )
 
 
@@ -480,15 +481,30 @@ with section_tab:
             section_height,
             section_thickness,
         )
-        st.write(
-            {
-                "Centroid x (mm)": properties.centroid_x_m * 1_000.0,
-                "Centroid y (mm)": properties.centroid_y_m * 1_000.0,
-                "Ixy (mm⁴)": properties.product_moment_area_xy_m4 * 1e12,
-                "rx (mm)": properties.radius_gyration_x_m * 1_000.0,
-                "ry (mm)": properties.radius_gyration_y_m * 1_000.0,
-            }
-        )
+        with st.container(border=True):
+            st.markdown("**Additional geometric properties**")
+            detail_top = st.columns(3)
+            detail_top[0].metric(
+                "Centroid x",
+                f"{properties.centroid_x_m * 1_000.0:,.2f} mm",
+            )
+            detail_top[1].metric(
+                "Centroid y",
+                f"{properties.centroid_y_m * 1_000.0:,.2f} mm",
+            )
+            detail_top[2].metric(
+                "Product moment Ixy",
+                f"{properties.product_moment_area_xy_m4 * 1e12:,.1f} mm⁴",
+            )
+            detail_bottom = st.columns(2)
+            detail_bottom[0].metric(
+                "Radius of gyration rx",
+                f"{properties.radius_gyration_x_m * 1_000.0:,.2f} mm",
+            )
+            detail_bottom[1].metric(
+                "Radius of gyration ry",
+                f"{properties.radius_gyration_y_m * 1_000.0:,.2f} mm",
+            )
     except (TypeError, ValueError) as error:
         st.error(f"Input error: {error}")
 
