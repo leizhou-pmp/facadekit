@@ -2,7 +2,7 @@
 
 **An open-source Python toolkit for facade engineering calculations.**
 
-FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The project currently provides basic wind-pressure calculations and elastic beam analysis for common facade-member idealisations.
+FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The current alpha provides general wind-pressure relationships, elastic beam analysis, and geometric properties for basic aluminium extrusion idealisations.
 
 > **Engineering notice:** FacadeKit is an early-stage engineering aid, not a substitute for project-specific design, a competent engineer's review, or applicable codes and standards. Results depend on user-supplied loads, material properties, section properties, boundary conditions, and acceptance limits. FacadeKit does not currently claim compliance with AS/NZS 1170.2, AS/NZS 1664, or any other design standard.
 
@@ -14,12 +14,16 @@ FacadeKit aims to make common facade-engineering calculations transparent, repro
 - [x] Simply supported beam: full-span UDL and midspan point load
 - [x] Cantilever beam: full-span UDL and free-end point load
 - [x] Elastic bending stress and user-defined deflection limit checks
+- [x] Solid rectangular section properties
+- [x] Uniform-wall rectangular hollow section (RHS) properties
+- [x] Composite non-overlapping rectangular section properties
 - [x] Automated tests and GitHub Actions CI
-- [ ] AS/NZS 1170.2 wind actions adapter (planned; requires verified edition-specific implementation)
 - [ ] Continuous beams and partial-span load cases
-- [ ] Aluminium section properties database
-- [ ] Transom analysis and connection checks
-- [ ] Engineering report generation and Streamlit interface
+- [ ] Arbitrary CAD/extrusion profile import
+- [ ] Aluminium alloy/temper design resistance and local buckling
+- [ ] AS/NZS 1170.2 and AS/NZS 1664 adapters (planned; require verified edition-specific implementations)
+- [ ] Transom analysis, connection checks, and engineering report generation
+- [ ] Streamlit interface
 
 ## Installation
 
@@ -35,8 +39,11 @@ python -m pip install -e ".[dev]"
 from facadekit.wind import velocity_pressure, net_facade_pressure
 
 q = velocity_pressure(wind_speed=40.0)  # 980 Pa at ρ = 1.225 kg/m³
-p = net_facade_pressure(q, external_pressure_coefficient=-0.8,
-                        internal_pressure_coefficient=0.2)
+p = net_facade_pressure(
+    q,
+    external_pressure_coefficient=-0.8,
+    internal_pressure_coefficient=0.2,
+)
 print(f"{p:.0f} Pa")  # -980 Pa
 ```
 
@@ -44,19 +51,21 @@ print(f"{p:.0f} Pa")  # -980 Pa
 
 ```python
 from facadekit.beam import simply_supported_beam, check_deflection
+from facadekit.section import rectangular_hollow_section
 
-result = simply_supported_beam(
+section = rectangular_hollow_section(0.1, 0.2, 0.005)
+beam = simply_supported_beam(
     span_m=3.6,
     elastic_modulus_pa=70e9,
-    second_moment_area_m4=8.0e-6,
-    udl_n_per_m=1_470.0,
+    second_moment_area_m4=section.second_moment_area_x_m4,
+    udl_n_per_m=1_000.0,
 )
-print(f"Maximum moment: {result.max_bending_moment_nm / 1000:.3f} kN·m")
-print(f"Maximum deflection: {result.max_deflection_m * 1000:.2f} mm")
-print(check_deflection(result, span_to_deflection_limit=250).passes)
+print(f"Maximum moment: {beam.max_bending_moment_nm / 1000:.3f} kN·m")
+print(f"Maximum deflection: {beam.max_deflection_m * 1000:.2f} mm")
+print(check_deflection(beam, span_to_deflection_limit=250).passes)
 ```
 
-See [wind calculation notes](docs/wind-loads.md) and [mullion beam analysis](docs/mullion-analysis.md) for equations, units, assumptions, and limitations.
+See [wind calculation notes](docs/wind-loads.md), [mullion beam analysis](docs/mullion-analysis.md), and [section properties](docs/section-properties.md) for equations, units, assumptions, and limitations.
 
 ## Development
 
