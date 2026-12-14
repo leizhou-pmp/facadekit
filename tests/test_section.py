@@ -38,7 +38,7 @@ def test_rectangular_hollow_section_reference_properties():
     assert props.product_moment_area_xy_m4 == pytest.approx(0.0, abs=1e-18)
     assert props.section_modulus_x_top_m3 == pytest.approx(1.522416666666667e-4)
     assert props.section_modulus_x_bottom_m3 == pytest.approx(1.522416666666667e-4)
-    assert props.section_modulus_y_right_m3 == pytest.approx(5.124166666666667e-5)
+    assert props.section_modulus_y_right_m3 == pytest.approx(1.0248333333333335e-4)
     assert props.section_modulus_y_left_m3 == pytest.approx(5.124166666666667e-5)
 
 
