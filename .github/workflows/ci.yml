@@ -27,10 +27,6 @@ jobs:
         run: python -c "import streamlit, facadekit; print(facadekit.__version__)"
       - name: Run tests
         run: pytest
-      - name: Lint import diagnostic
-        run: |
-          ruff check --fix examples/transom_report.py
-          git diff -- examples/transom_report.py
       - name: Lint
         run: ruff check .
       - name: Build source and wheel distributions
