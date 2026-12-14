@@ -391,9 +391,12 @@ def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WO
                 <path class="fk-hero-mullion"
                       d="M140 29 V177 M193 23 V172 M88 84 L246 67 M88 134 L246 117"/>
                 <path class="fk-hero-flow"
-                      d="M9 61 C35 49 52 52 80 62 M5 95 C34 83 54 88 80 99 M12 132 C38 121 55 123 81 135"/>
+                      d="M9 61 C35 49 52 52 80 62
+                         M5 95 C34 83 54 88 80 99
+                         M12 132 C38 121 55 123 81 135"/>
                 <path class="fk-hero-flow"
-                      d="M255 47 C275 39 286 41 296 46 M255 147 C275 139 287 142 296 148"/>
+                      d="M255 47 C275 39 286 41 296 46
+                         M255 147 C275 139 287 142 296 148"/>
                 <circle class="fk-hero-dot" cx="77" cy="62" r="3.5"/>
                 <circle class="fk-hero-dot" cx="78" cy="99" r="3.5" style="animation-delay:.5s"/>
                 <circle class="fk-hero-dot" cx="78" cy="135" r="3.5" style="animation-delay:1s"/>
