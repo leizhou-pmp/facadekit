@@ -513,6 +513,159 @@ def apply_app_theme() -> None:
             .fk-hero-flow, .fk-hero-dot, .fk-svg-load, .fk-svg-deflection,
             .fk-svg-highlight, .fk-profile-glow { animation:none !important; }
         }
+
+        /* Dark engineering workbench theme */
+        [data-testid="stAppViewContainer"] {
+            background:
+                radial-gradient(ellipse at 78% 0%, rgba(20,133,139,.13), transparent 31%),
+                linear-gradient(135deg,#07121f 0%,#0a1725 53%,#0a1b2a 100%);
+            color:#e4edf4;
+        }
+        [data-testid="stHeader"] {
+            background:rgba(7,18,31,.88);
+            backdrop-filter:blur(14px);
+        }
+        section[data-testid="stSidebar"] {
+            background:linear-gradient(180deg,#071321 0%,#0b1b2a 100%);
+            border-right:1px solid #1c3548;
+        }
+        [data-testid="stSidebarNav"] a { color:#a9c0ce; }
+        [data-testid="stSidebarNav"] a:hover {
+            background:rgba(51,195,177,.12);
+            color:#e5fffa;
+        }
+        [data-testid="stSidebarNav"] a[aria-current="page"] {
+            background:linear-gradient(90deg,rgba(40,183,167,.23),rgba(40,183,167,.08));
+            color:#8cebdc;
+            border-left:2px solid #3bd7c3;
+        }
+        .fk-sidebar-brand { border-bottom-color:#1e3a4d; }
+        .fk-brand-name { color:#edf6fb; }
+        .fk-brand-caption { color:#839cac; }
+        .fk-page-header {
+            border-color:rgba(81,194,182,.24);
+            box-shadow:0 18px 42px rgba(0,0,0,.24);
+        }
+        .fk-section-title { color:#ecf5fa; }
+        .fk-section-caption { color:#9db1bf; }
+        .fk-section-kicker { color:#5dd7c5; }
+        h1,h2,h3 { color:#eaf4f8; }
+        p,label,.stMarkdown { color:#dce8ef; }
+        .stCaption,[data-testid="stCaptionContainer"] { color:#91a7b6; }
+        [data-testid="stMetric"] {
+            border:1px solid #203b4f;
+            background:linear-gradient(145deg,rgba(18,39,56,.97),rgba(12,29,44,.97));
+            box-shadow:0 10px 24px rgba(0,0,0,.14);
+        }
+        [data-testid="stMetricLabel"] { color:#9eb5c3; }
+        [data-testid="stMetricValue"] { color:#f1fbff; }
+        div[data-baseweb="input"] > div,
+        div[data-baseweb="select"] > div,
+        div[data-baseweb="textarea"] > div {
+            border-color:#29475b;
+            background:#102638;
+            color:#edf7fb;
+        }
+        div[data-baseweb="input"] input,
+        div[data-baseweb="textarea"] textarea {
+            color:#edf7fb !important;
+            caret-color:#63e1d0;
+        }
+        div[data-baseweb="select"] div,
+        div[data-baseweb="select"] input { color:#edf7fb !important; }
+        [data-testid="stNumberInput"] label,
+        [data-testid="stTextInput"] label,
+        [data-testid="stSelectbox"] label,
+        [data-testid="stCheckbox"] label,
+        [data-testid="stTextArea"] label {
+            color:#adc1ce;
+        }
+        [data-baseweb="popover"] { background:#132b3d; color:#edf7fb; }
+        [role="listbox"] { background:#132b3d; }
+        [role="option"] { color:#e4eff5; }
+        .stTabs [data-baseweb="tab-list"] { border-bottom-color:#1d394d; }
+        .stTabs [data-baseweb="tab"] {
+            background:rgba(17,39,56,.84);
+            color:#9fb5c3;
+            border:1px solid #1e3b4f;
+        }
+        .stTabs [aria-selected="true"] {
+            background:linear-gradient(135deg,#123d4a,#145c5b) !important;
+            color:#a3f5e6 !important;
+            border-color:#287f7b;
+        }
+        [data-testid="stVerticalBlockBorderWrapper"] {
+            border-color:#203e52;
+            background:linear-gradient(145deg,rgba(17,37,54,.94),rgba(12,28,43,.94));
+            box-shadow:0 10px 24px rgba(0,0,0,.14);
+        }
+        [data-testid="stAlert"] {
+            background:rgba(34,53,69,.88);
+            border-color:#345368;
+            color:#dcebf1;
+        }
+        [data-testid="stAlert"] p { color:#dcebf1; }
+        .stButton > button,.stDownloadButton > button {
+            background:#142c3e;
+            color:#e7f3f7;
+            border-color:#2b4a5e;
+        }
+        .stButton > button[kind="primary"] {
+            background:linear-gradient(135deg,#19a996,#117c81);
+            border-color:#36c8b3;
+            color:#f4fffd;
+            box-shadow:0 8px 20px rgba(22,161,149,.22);
+        }
+        [data-testid="stDataFrame"],[data-testid="stTable"] {
+            border-color:#29465a;
+            background:#102638;
+        }
+        [data-testid="stDataFrame"] * { color:#e2eef4; }
+        .fk-diagram-card {
+            border-color:#24475a;
+            background:
+                radial-gradient(ellipse at 92% 0%,rgba(32,143,141,.14),transparent 40%),
+                linear-gradient(145deg,#102638,#0b1d2d 78%);
+            box-shadow:0 14px 32px rgba(0,0,0,.20);
+        }
+        .fk-diagram-title { color:#e9f7fa; }
+        .fk-diagram-subtitle,.fk-diagram-note { color:#90a9b8; }
+        .fk-diagram-tag {
+            color:#8eeadd;
+            background:rgba(35,160,146,.12);
+            border-color:rgba(69,204,187,.25);
+        }
+        .fk-svg-label { fill:#b6cad5; }
+        .fk-svg-small { fill:#829cac; }
+        .fk-svg-strong { fill:#d4eef0; }
+        .fk-support { fill:#172f41; stroke:#91adbd; }
+        .fk-dimension { stroke:#8aa3b2; }
+        .fk-svg-inner { fill:#102638; stroke:#69aca7; }
+        .fk-report-card {
+            box-shadow:0 20px 42px rgba(0,0,0,.24);
+        }
+        .fk-report-paper {
+            box-shadow:0 18px 38px rgba(0,0,0,.38);
+        }
+        .fk-workflow-step {
+            background:linear-gradient(145deg,#112a3c,#0d2031);
+            border-color:#244256;
+            box-shadow:0 8px 22px rgba(0,0,0,.13);
+        }
+        .fk-workflow-label { color:#e2f0f5; }
+        .fk-workflow-desc { color:#91a9b8; }
+        .fk-report-small-stat {
+            background:linear-gradient(145deg,#112b3d,#102437);
+            border-color:#26475b;
+        }
+        .fk-report-small-stat span { color:#91acbc; }
+        .fk-report-small-stat strong { color:#eef9fc; }
+        hr { border-color:#203e52; }
+        a { color:#66dccc; }
+        @media(max-width:800px) {
+            .block-container { padding:1rem .75rem 2.4rem; }
+            .fk-page-header { padding:22px 18px; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -603,25 +756,23 @@ def render_section_heading(title: str, subtitle: str = "", kicker: str = "CALCUL
 
 def _diagram_card(title: str, subtitle: str, svg: str, tag: str = "ENGINEERING SCHEMATIC") -> None:
     """Render a labelled SVG diagram inside a responsive visual card."""
-    st.markdown(
-        f"""
-        <div class="fk-diagram-card">
-            <div class="fk-diagram-head">
-                <div>
-                    <div class="fk-diagram-title">{escape(title)}</div>
-                    <div class="fk-diagram-subtitle">{escape(subtitle)}</div>
-                </div>
-                <div class="fk-diagram-tag">{escape(tag)}</div>
+    html = f"""
+    <div class="fk-diagram-card">
+        <div class="fk-diagram-head">
+            <div>
+                <div class="fk-diagram-title">{escape(title)}</div>
+                <div class="fk-diagram-subtitle">{escape(subtitle)}</div>
             </div>
-            {svg}
-            <div class="fk-diagram-note">
-                Illustrative diagram only — not to scale and not a substitute for
-                the numerical calculation.
-            </div>
+            <div class="fk-diagram-tag">{escape(tag)}</div>
         </div>
-        """,
-        unsafe_allow_html=True,
-    )
+        {svg}
+        <div class="fk-diagram-note">
+            Illustrative diagram only — not to scale and not a substitute for
+            the numerical calculation.
+        </div>
+    </div>
+    """
+    st.html(html)
 
 
 def render_wind_facade_visual(net_pressure_pa: float) -> None:
