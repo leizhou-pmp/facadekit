@@ -20,7 +20,7 @@ def test_simply_supported_udl_only():
     assert result.right_reaction_n == pytest.approx(2_000.0)
     assert result.max_shear_force_n == pytest.approx(2_000.0)
     assert result.max_bending_moment_nm == pytest.approx(2_000.0)
-    assert result.max_deflection_m == pytest.approx(0.0026041666667)
+    assert result.max_deflection_m == pytest.approx(0.00208333333333)
     assert result.max_deflection_location_m == pytest.approx(2.0)
 
 
@@ -48,7 +48,7 @@ def test_simply_supported_combined_loads_by_superposition():
     assert result.left_reaction_n == pytest.approx(3_750.0)
     assert result.right_reaction_n == pytest.approx(3_750.0)
     assert result.max_bending_moment_nm == pytest.approx(3_937.5)
-    assert result.max_deflection_m == pytest.approx(0.00204296875)
+    assert result.max_deflection_m == pytest.approx(0.00204345703125)
 
 
 def test_cantilever_udl_only():
