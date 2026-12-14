@@ -24,17 +24,20 @@ st.warning(
     "softening, or connection resistance."
 )
 
-records = list_aluminium_extrusion_materials()
-options = sorted({f"{record.alloy} - {record.temper}" for record in records})
-selected = st.selectbox("Alloy and temper", options, index=options.index("6063 - T5"))
-alloy, temper = selected.split(" - ")
-thickness = st.number_input(
-    "Extrusion wall / specimen thickness (mm)",
-    min_value=0.1,
-    max_value=200.0,
-    value=5.0,
-    step=0.5,
-)
+with st.container(border=True):
+    st.markdown("**Material selection**")
+    records = list_aluminium_extrusion_materials()
+    options = sorted({f"{record.alloy} - {record.temper}" for record in records})
+    selected = st.selectbox("Alloy and temper", options, index=options.index("6063 - T5"))
+    alloy, temper = selected.split(" - ")
+    thickness = st.number_input(
+        "Extrusion wall / specimen thickness (mm)",
+        min_value=0.1,
+        max_value=200.0,
+        value=5.0,
+        step=0.5,
+    )
+
 
 try:
     material = get_aluminium_extrusion_material(alloy, temper, thickness)
