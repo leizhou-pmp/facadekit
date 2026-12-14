@@ -76,11 +76,15 @@ def show_section_properties(properties) -> None:
     third.metric("Centroid y", f"{properties.centroid_y_m * 1e3:,.2f} mm")
 
 
-wind_tab, beam_tab, continuous_tab, section_tab = st.tabs(
-    ["Wind pressure", "Mullion beam", "Continuous beam", "Section properties"]
+active_module = st.radio(
+    "Calculation module",
+    ["Wind pressure", "Mullion beam", "Continuous beam", "Section properties"],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="active_calculation_module",
 )
 
-with wind_tab:
+if active_module == "Wind pressure":
     render_section_heading(
         "Wind pressure and facade load effects",
         "Translate user-defined wind parameters into panel forces and mullion line loads.",
@@ -135,7 +139,7 @@ with wind_tab:
     render_wind_facade_visual(pressure)
 
 
-with beam_tab:
+elif active_module == "Mullion beam":
     render_section_heading(
         "Elastic mullion beam idealisation",
         "Review the response of a simply supported or cantilever mullion under the entered loads.",
@@ -242,7 +246,7 @@ with beam_tab:
     except (TypeError, ValueError) as error:
         st.error(f"Input error: {error}")
 
-with continuous_tab:
+elif active_module == "Continuous beam":
     render_section_heading(
         "Multi-span continuous mullion idealisation",
         "Analyse support reactions and elastic member response across two to five connected spans.",
@@ -437,7 +441,7 @@ with continuous_tab:
     except (TypeError, ValueError) as error:
         st.error(f"Input error: {error}")
 
-with section_tab:
+elif active_module == "Section properties":
     render_section_heading(
         "Geometric section properties",
         "Calculate basic geometric properties for idealised rectangular and RHS sections.",
