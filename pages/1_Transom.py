@@ -16,7 +16,8 @@ st.set_page_config(page_title="FacadeKit | Transom", page_icon="🏢", layout="w
 apply_app_theme()
 render_page_header(
     "Transom analysis workspace",
-    "A focused engineering workspace for pressure-to-line-load conversion and elastic member assessment.",
+    "A focused engineering workspace for pressure-to-line-load conversion "
+    "and elastic member assessment.",
     "STRUCTURAL ANALYSIS / HORIZONTAL MEMBERS",
 )
 
@@ -189,7 +190,8 @@ try:
                 ),
                 warnings=(
                     "Not a code compliance certificate or construction-ready design.",
-                    "Verify material properties, design criteria, load combinations and connections.",
+                    "Verify material properties, design criteria, load combinations "
+                    "and connections.",
                 ),
             )
             st.download_button(
