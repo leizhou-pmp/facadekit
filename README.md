@@ -2,18 +2,21 @@
 
 **An open-source Python toolkit for facade engineering calculations.**
 
-FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The first release focuses on general engineering primitives and a carefully scoped wind-pressure utility. Later modules may cover mullions, transoms, aluminium sections, and calculation reports.
+FacadeKit aims to make common facade-engineering calculations transparent, reproducible, and testable. The first development milestone covers general wind-pressure relationships for facade panels and supporting members.
 
-> **Engineering notice:** FacadeKit is an early-stage engineering aid, not a substitute for project-specific design, a competent engineer's review, or applicable codes and standards. The initial wind-pressure function implements the basic relationship described below; it does **not** determine site wind speed, terrain multipliers, pressure coefficients, internal pressure, or code compliance.
+> **Engineering notice:** FacadeKit is an early-stage engineering aid, not a substitute for project-specific design, a competent engineer's review, or applicable codes and standards. The current wind module calculates pressure and load effects from user-supplied wind speeds, reference pressures, and coefficients. It does **not** determine code design wind speed, terrain multipliers, aerodynamic coefficients, internal pressure coefficients, or code compliance.
 
 ## Current status
 
 - [x] Python package skeleton
-- [x] Unit-aware naming and input validation
-- [x] Basic wind pressure calculation: q = 0.5 ρ V²
+- [x] Input validation and unit-aware APIs
+- [x] Basic velocity pressure: q = 0.5 ρ V²
+- [x] Net facade pressure from external and internal components
+- [x] Panel resultant force
+- [x] Mullion tributary-width line load
 - [x] Automated tests and continuous integration
 - [ ] AS/NZS 1170.2 wind actions adapter (planned; requires verified edition-specific implementation)
-- [ ] Mullion and transom analysis (planned)
+- [ ] Mullion and transom structural analysis (planned)
 - [ ] Aluminium section properties database (planned)
 - [ ] Engineering report generation (planned)
 - [ ] Streamlit interface (planned)
@@ -29,24 +32,43 @@ python -m pip install -e ".[dev]"
 ## Quick start
 
 ```python
-from facadekit.wind import velocity_pressure
+from facadekit.wind import (
+    mullion_line_load_kN_per_m,
+    net_facade_pressure,
+    panel_resultant_force_kN,
+    velocity_pressure,
+)
 
-# Basic velocity pressure for air density 1.225 kg/m³ and wind speed 40 m/s.
-result = velocity_pressure(wind_speed=40.0)
-print(f"{result:.1f} Pa")
+q = velocity_pressure(wind_speed=40.0)  # 980 Pa at ρ = 1.225 kg/m³
+p = net_facade_pressure(
+    external_velocity_pressure_pa=q,
+    external_pressure_coefficient=-0.8,
+    internal_pressure_coefficient=0.2,
+)
+panel_force = panel_resultant_force_kN(p, panel_area_m2=3.6)
+mullion_load = mullion_line_load_kN_per_m(p, tributary_width_m=1.5)
+
+print(f"Net pressure: {p:.0f} Pa")
+print(f"Panel resultant: {panel_force:.3f} kN")
+print(f"Mullion line load: {mullion_load:.3f} kN/m")
 ```
 
-The function uses:
+Expected output:
 
-`q = 0.5 × ρ × V²`
+```text
+Net pressure: -980 Pa
+Panel resultant: -3.528 kN
+Mullion line load: -1.470 kN/m
+```
 
-where q is in pascals (Pa), ρ is air density in kg/m³, and V is wind speed in m/s. The default density is 1.225 kg/m³. Select a project-appropriate density and design wind speed for real work.
+See [Wind calculation notes](docs/wind-loads.md) for equations, assumptions, sign convention, and limitations.
 
 ## Development
 
 ```bash
 python -m pip install -e ".[dev]"
 pytest
+ruff check .
 ```
 
 ## Principles
