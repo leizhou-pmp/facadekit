@@ -404,7 +404,11 @@ def continuous_beam(
     elastic_modulus_pa: float,
     second_moment_area_m4: float,
     udl_n_per_m: float | list[float] | tuple[float, ...] = 0.0,
-    point_loads_by_span: list[list[BeamPointLoad]] | tuple[tuple[BeamPointLoad, ...], ...] | None = None,
+    point_loads_by_span: (
+        list[list[BeamPointLoad]]
+        | tuple[tuple[BeamPointLoad, ...], ...]
+        | None
+    ) = None,
 ) -> ContinuousBeamResult:
     """Analyse a prismatic multi-span continuous beam with simple vertical supports.
 
