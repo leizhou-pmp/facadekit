@@ -10,12 +10,13 @@ FacadeKit aims to make common facade-engineering calculations transparent, repro
 
 - [x] Basic velocity pressure and net facade pressure
 - [x] Panel resultant force and mullion tributary-width line load
-- [x] Simply supported beam and cantilever beam under basic symmetric loading
+- [x] Simply supported beam and cantilever beam with arbitrary single point-load positions
+- [x] Multi-span continuous beam solver with per-span UDLs and multiple point loads
 - [x] Elastic bending stress and user-defined deflection limit checks
 - [x] Solid rectangular, RHS, and composite rectangular section properties
 - [x] Interactive Streamlit interface for wind, mullion beam, and section calculations
 - [x] Automated tests and GitHub Actions CI
-- [ ] Continuous beams and partial-span load cases
+- [ ] Partial-span UDLs, overhangs, support settlement, and rotational springs
 - [ ] Arbitrary CAD/extrusion profile import
 - [ ] Aluminium alloy/temper design resistance and local buckling
 - [ ] AS/NZS 1170.2 and AS/NZS 1664 adapters (planned; require verified edition-specific implementations)
@@ -52,6 +53,26 @@ p = net_facade_pressure(
 print(f"{p:.0f} Pa")  # -980 Pa
 ```
 
+## Quick start: continuous beam
+
+```python
+from facadekit.beam import BeamPointLoad, continuous_beam
+
+result = continuous_beam(
+    span_lengths_m=[4.0, 4.0],
+    elastic_modulus_pa=70e9,
+    second_moment_area_m4=8e-6,
+    udl_n_per_m=[1_000.0, 1_000.0],
+    point_loads_by_span=[
+        [BeamPointLoad(position_m=2.0, magnitude_n=1_000.0)],
+        [],
+    ],
+)
+print(result.support_reactions_n)
+for index, span in enumerate(result.spans, start=1):
+    print(f"Span {index}: Mpeak = {span.max_bending_moment_nm / 1000:.3f} kN·m")
+```
+
 ## Quick start: mullion beam
 
 ```python
@@ -70,7 +91,7 @@ print(f"Maximum deflection: {beam.max_deflection_m * 1000:.2f} mm")
 print(check_deflection(beam, span_to_deflection_limit=250).passes)
 ```
 
-See [wind calculation notes](docs/wind-loads.md), [mullion beam analysis](docs/mullion-analysis.md), [section properties](docs/section-properties.md), and [running the web app](docs/web-app.md).
+See [wind calculation notes](docs/wind-loads.md), [mullion beam analysis](docs/mullion-analysis.md), [continuous beam analysis](docs/continuous-beam.md), [section properties](docs/section-properties.md), and [running the web app](docs/web-app.md).
 
 ## Development
 
