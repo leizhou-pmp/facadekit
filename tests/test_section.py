@@ -39,7 +39,7 @@ def test_rectangular_hollow_section_reference_properties():
     assert props.section_modulus_x_top_m3 == pytest.approx(1.522416666666667e-4)
     assert props.section_modulus_x_bottom_m3 == pytest.approx(1.522416666666667e-4)
     assert props.section_modulus_y_right_m3 == pytest.approx(1.0248333333333335e-4)
-    assert props.section_modulus_y_left_m3 == pytest.approx(5.124166666666667e-5)
+    assert props.section_modulus_y_left_m3 == pytest.approx(1.0248333333333335e-4)
 
 
 def test_t_section_from_two_non_overlapping_rectangles():
