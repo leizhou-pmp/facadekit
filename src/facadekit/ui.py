@@ -836,6 +836,21 @@ def apply_app_theme() -> None:
             .fk-section-height-dim,.fk-section-thickness { font-size:8px; }
             .fk-section-height-dim span { height:82px; }
         }
+
+        .fk-engineering-notice {
+            display:flex;align-items:center;gap:11px;
+            padding:11px 15px;margin:0 0 17px;
+            border:1px solid rgba(207,168,91,.25);
+            border-radius:11px;
+            background:linear-gradient(100deg,rgba(91,69,34,.32),rgba(64,51,33,.22));
+            color:#c8d2d5;font-size:11px;line-height:1.55;
+        }
+        .fk-notice-mark {
+            display:flex;align-items:center;justify-content:center;
+            width:19px;height:19px;flex:0 0 19px;border-radius:50%;
+            border:1px solid rgba(235,196,126,.6);color:#f0c77c;
+            font-size:11px;font-weight:800;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -1284,4 +1299,17 @@ def render_report_workflow() -> None:
         </div>
         """,
         unsafe_allow_html=True,
+    )
+
+
+
+def render_engineering_notice(message: str) -> None:
+    """Render a compact engineering caution banner without a large alert block."""
+    st.html(
+        f"""
+        <div class="fk-engineering-notice">
+            <span class="fk-notice-mark">!</span>
+            <span>{escape(message)}</span>
+        </div>
+        """
     )
