@@ -15,7 +15,11 @@ render_page_header(
     "Assemble a clean, traceable PDF record from calculation information that has been checked.",
     "ENGINEERING DOCUMENTATION",
 )
-render_section_heading("Report details", "Provide project information, calculation basis, results and review notes.", "01 · REPORT CONTENT")
+render_section_heading(
+    "Report details",
+    "Provide project information, calculation basis, results and review notes.",
+    "01 · REPORT CONTENT",
+)
 
 with st.container(border=True):
     st.markdown("**Report content**")
