@@ -9,6 +9,7 @@ FacadeKit's `continuous_beam` function analyses a prismatic Euler-Bernoulli beam
 - Rotation is continuous across each internal support, representing a continuous member.
 - Elastic modulus (E) and second moment of area (I) are constant across all spans.
 - Each span may have its own full-span uniformly distributed load.
+- Each span may contain multiple partial-span uniform load patches; patches may overlap and are additive.
 - Each span may contain multiple point loads at arbitrary positions.
 
 The solution is assembled from the rotational part of the standard Euler-Bernoulli beam-element stiffness matrix. Consistent nodal loads are used for uniformly distributed and concentrated loads. The resulting small linear system is solved for the support rotations; support reactions are then recovered from element end actions.
@@ -16,7 +17,7 @@ The solution is assembled from the rotational part of the standard Euler-Bernoul
 ## API
 
 ```python
-from facadekit.beam import BeamPointLoad, continuous_beam
+from facadekit.beam import BeamDistributedLoad, BeamPointLoad, continuous_beam
 
 result = continuous_beam(
     span_lengths_m=[4.0, 4.0],
@@ -27,6 +28,10 @@ result = continuous_beam(
         [BeamPointLoad(position_m=2.0, magnitude_n=1_000.0)],
         [],
     ],
+    distributed_loads_by_span=[
+        [BeamDistributedLoad(start_m=1.0, end_m=3.0, magnitude_n_per_m=500.0)],
+        [],
+    ],
 )
 ```
 
@@ -35,6 +40,7 @@ result = continuous_beam(
 - `second_moment_area_m4`: constant second moment of area in m⁴.
 - `udl_n_per_m`: one scalar applied to all spans, or one full-span UDL per span in N/m.
 - `point_loads_by_span`: one list per span; each `BeamPointLoad` contains a position from that span's left end (m) and downward magnitude (N).
+- `distributed_loads_by_span`: optional list per span; each `BeamDistributedLoad` contains a start and end position from that span's left end (m), plus a downward intensity (N/m). Patches may overlap; overlapping intensities are summed.
 
 ## Results and sign convention
 
@@ -51,7 +57,7 @@ Bending sign convention is positive sagging and negative hogging. Deflection sig
 
 ## Verification
 
-The automated test suite includes the classic two-equal-span, full-span UDL case. For two 4 m spans with (w=1,000 N/m), the expected support reactions are:
+The automated test suite includes the classic two-equal-span, full-span UDL case, partial-patch global force and moment equilibrium, superposition of overlapping patches, and equivalence between adjacent patches and a full-span UDL. For two 4 m spans with (w=1,000 N/m), the expected support reactions are:
 
 - End supports: (3wL/8=1,500 N) each.
 - Middle support: (5wL/4=5,000 N).
@@ -62,7 +68,7 @@ The internal support moment is (-wL^2/8=-2,000 N·m). Additional tests check glo
 
 The solver currently does not model:
 
-- partial-span or linearly varying distributed loads;
+- linearly varying distributed loads;
 - cantilever overhangs or unsupported end overhangs;
 - support settlement, spring supports, or rotational springs;
 - changes in (E), (I), or section along the member;
