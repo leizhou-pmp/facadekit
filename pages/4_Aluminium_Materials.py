@@ -7,7 +7,12 @@ from facadekit.materials import (
     get_aluminium_extrusion_material,
     list_aluminium_extrusion_materials,
 )
-from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
+from facadekit.ui import (
+    apply_app_theme,
+    render_extrusion_process_visual,
+    render_page_header,
+    render_section_heading,
+)
 
 st.set_page_config(page_title="Aluminium Materials | FacadeKit", page_icon="🏢", layout="wide")
 apply_app_theme()
@@ -45,20 +50,26 @@ with st.container(border=True):
 
 try:
     material = get_aluminium_extrusion_material(alloy, temper, thickness)
-    left, right = st.columns(2)
-    left.metric("Minimum yield strength", f"{material.minimum_yield_strength_mpa:.0f} MPa")
-    right.metric(
-        "Minimum tensile strength",
-        f"{material.minimum_tensile_strength_mpa:.0f} MPa",
-    )
-
-    if material.typical_elastic_modulus_gpa is None:
-        st.info("The source manual does not list a typical elastic modulus for this grade.")
-    else:
-        st.metric(
-            "Typical elastic modulus",
-            f"{material.typical_elastic_modulus_gpa:.0f} GPa",
+    with st.container(border=True):
+        st.markdown("**Selected material properties**")
+        yield_col, tensile_col, modulus_col = st.columns(3)
+        yield_col.metric(
+            "Minimum yield strength",
+            f"{material.minimum_yield_strength_mpa:.0f} MPa",
         )
+        tensile_col.metric(
+            "Minimum tensile strength",
+            f"{material.minimum_tensile_strength_mpa:.0f} MPa",
+        )
+        if material.typical_elastic_modulus_gpa is None:
+            modulus_col.metric("Typical elastic modulus", "Not listed")
+        else:
+            modulus_col.metric(
+                "Typical elastic modulus",
+                f"{material.typical_elastic_modulus_gpa:.0f} GPa",
+            )
+
+    render_extrusion_process_visual(alloy, temper, thickness)
     if material.maximum_thickness_inclusive_mm is not None:
         st.caption(
             f"Applicable source thickness band: "
