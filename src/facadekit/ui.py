@@ -290,6 +290,169 @@ def apply_app_theme() -> None:
             .stTabs [data-baseweb="tab"] { padding: 0 9px; font-size: 11px; }
         }
 
+
+        /* Cinematic engineering workspace layer */
+        .fk-page-header {
+            min-height: 238px;
+            padding: 34px 38px 32px;
+            border: 1px solid rgba(91,190,180,.22);
+            background:
+                radial-gradient(ellipse at 78% 8%, rgba(48,196,177,.23), transparent 34%),
+                radial-gradient(ellipse at 12% 105%, rgba(44,111,151,.22), transparent 42%),
+                linear-gradient(112deg, #0b1b2d 0%, #102b40 48%, #0e4d51 100%);
+            box-shadow: 0 18px 42px rgba(7,26,43,.17);
+        }
+        .fk-page-header:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .25;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(160,224,220,.10) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(160,224,220,.10) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: linear-gradient(90deg, black, transparent 85%);
+        }
+        .fk-page-header:after {
+            width: 380px;
+            height: 380px;
+            right: 4%;
+            top: -230px;
+            background: rgba(49,211,184,.14);
+            filter: blur(10px);
+        }
+        .fk-heading-row {
+            align-items: center;
+            padding-right: 390px;
+            min-height: 150px;
+        }
+        .fk-eyebrow {
+            color: #78ddd0;
+            position: relative;
+            z-index: 2;
+        }
+        .fk-eyebrow-dot {
+            background: #5de2cb;
+            box-shadow: 0 0 0 4px rgba(93,226,203,.14), 0 0 16px rgba(93,226,203,.8);
+            animation: fk-pulse 2s ease-in-out infinite;
+        }
+        .fk-page-title {
+            color: #f5fbff;
+            font-size: clamp(29px, 3.3vw, 43px);
+            text-shadow: 0 4px 24px rgba(2,13,24,.22);
+        }
+        .fk-page-subtitle {
+            color: #bdd0dc;
+            font-size: 14px;
+            max-width: 690px;
+        }
+        .fk-status-pill {
+            border-color: rgba(143,229,215,.34);
+            background: rgba(231,255,249,.10);
+            color: #a1eee0;
+            backdrop-filter: blur(10px);
+        }
+        .fk-hero-art {
+            width: 405px;
+            height: 230px;
+            right: 2.2%;
+            top: 4px;
+            filter: drop-shadow(0 14px 24px rgba(0,0,0,.22));
+        }
+        .fk-hero-mullion { stroke: #a5e9df; stroke-width: 1.7; opacity:.9; }
+        .fk-hero-flow { stroke: #66efd0; filter: drop-shadow(0 0 4px rgba(86,238,207,.7)); }
+        .fk-hero-dot { fill: #c2fff1; filter: drop-shadow(0 0 5px #52ebd0); }
+        .fk-report-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(140,202,198,.28);
+            border-radius: 22px;
+            padding: 21px;
+            min-height: 430px;
+            background:
+                radial-gradient(circle at 90% 2%, rgba(64,185,168,.22), transparent 36%),
+                linear-gradient(145deg, #0d2335, #10394a 68%, #11585a);
+            box-shadow: 0 18px 42px rgba(13,48,63,.18);
+            color: #f3fbff;
+        }
+        .fk-report-topline {
+            display:flex; justify-content:space-between; align-items:center; gap:10px;
+            color:#85dcd0; font-size:9px; font-weight:800; letter-spacing:.14em;
+        }
+        .fk-live-dot {
+            display:inline-block; width:7px; height:7px; border-radius:50%;
+            background:#55edc7; margin-right:7px; box-shadow:0 0 12px #55edc7;
+            animation:fk-pulse 1.4s ease-in-out infinite;
+        }
+        .fk-report-title {
+            font-size:19px; line-height:1.22; font-weight:800; letter-spacing:-.04em;
+            color:#f5fcff; margin:16px 0 5px;
+        }
+        .fk-report-meta { color:#a8c2cd; font-size:10px; margin-bottom:16px; }
+        .fk-report-paper {
+            width:88%; margin:0 auto; padding:16px 17px 14px; border-radius:9px;
+            background:linear-gradient(145deg,#fff,#eef5f7);
+            color:#193148; box-shadow:0 15px 35px rgba(0,0,0,.25);
+            transform:rotate(-1.1deg); animation:fk-paper-float 5s ease-in-out infinite;
+        }
+        .fk-paper-brand { font-size:7px; font-weight:900; letter-spacing:.17em; color:#197c77; }
+        .fk-paper-heading { font-size:12px; font-weight:800; margin:11px 0 3px; color:#20374b; }
+        .fk-paper-copy { font-size:7px; color:#778b99; margin-bottom:9px; }
+        .fk-paper-rule { height:1px; background:#d8e4e9; margin:8px 0; }
+        .fk-paper-chart { display:flex; gap:5px; align-items:flex-end; height:48px;
+            padding:5px 7px; border-radius:5px; background:#f2f7f8; }
+        .fk-paper-bar { flex:1; border-radius:3px 3px 0 0;
+            background:linear-gradient(180deg,#31b49f,#347d98); animation:fk-bars 2.5s ease-in-out infinite alternate; }
+        .fk-paper-bar:nth-child(2) { animation-delay:.25s; }
+        .fk-paper-bar:nth-child(3) { animation-delay:.5s; }
+        .fk-paper-bar:nth-child(4) { animation-delay:.75s; }
+        .fk-paper-bar:nth-child(5) { animation-delay:1s; }
+        .fk-report-status {
+            display:flex; justify-content:space-between; gap:10px; margin-top:16px;
+            padding:10px 12px; border-radius:11px;
+            border:1px solid rgba(154,222,213,.2); background:rgba(225,255,250,.07);
+            font-size:9px; color:#c1d9df;
+        }
+        .fk-report-status strong { color:#8ef0d8; }
+        .fk-workflow {
+            display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:12px; margin:6px 0 22px;
+        }
+        .fk-workflow-step {
+            position:relative; display:flex; align-items:center; gap:11px;
+            padding:13px 15px; border:1px solid #e1eaf0; border-radius:14px;
+            background:rgba(255,255,255,.88); box-shadow:0 6px 17px rgba(21,44,65,.04);
+        }
+        .fk-workflow-num {
+            display:flex; align-items:center; justify-content:center; flex:0 0 30px;
+            width:30px; height:30px; border-radius:10px; color:#157b72;
+            background:#e8f6f3; font-size:11px; font-weight:850;
+        }
+        .fk-workflow-label { font-size:11px; font-weight:750; color:#213648; }
+        .fk-workflow-desc { font-size:9px; color:#78899a; margin-top:2px; }
+        .fk-report-small-stat {
+            border:1px solid rgba(166,218,211,.2);
+            border-radius:12px; padding:12px; background:rgba(240,255,252,.06);
+        }
+        .fk-report-small-stat span { display:block; color:#9cbac5; font-size:9px; }
+        .fk-report-small-stat strong { display:block; color:#f1fffb; font-size:16px; margin-top:4px; }
+        @keyframes fk-paper-float {
+            0%,100% { transform:translateY(0) rotate(-1.1deg); }
+            50% { transform:translateY(-7px) rotate(.35deg); }
+        }
+        @keyframes fk-bars {
+            from { opacity:.55; transform:scaleY(.78); transform-origin:bottom; }
+            to { opacity:1; transform:scaleY(1); transform-origin:bottom; }
+        }
+        @media(max-width:800px) {
+            .fk-page-header { min-height:220px; padding:24px 20px; }
+            .fk-heading-row { padding-right:0; }
+            .fk-hero-art { width:260px; height:165px; opacity:.28; right:-4%; top:42px; }
+            .fk-workflow { grid-template-columns:1fr; }
+            .fk-report-card { min-height:360px; }
+        }
+
         .fk-page-header { min-height: 188px; }
         .fk-heading-row { position: relative; z-index: 2; padding-right: 260px; }
         .fk-hero-art {
@@ -366,41 +529,53 @@ def apply_app_theme() -> None:
 
 
 def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WORKSPACE") -> None:
-    """Render the shared page banner."""
+    """Render a cinematic engineering banner with an animated curtain-wall illustration."""
     st.markdown(
         f"""
         <div class="fk-page-header">
-            <div class="fk-eyebrow"><span class="fk-eyebrow-dot"></span>{section}</div>
+            <div class="fk-eyebrow"><span class="fk-eyebrow-dot"></span>{escape(section)}</div>
             <div class="fk-heading-row">
                 <div>
-                    <h1 class="fk-page-title">{title}</h1>
-                    <p class="fk-page-subtitle">{subtitle}</p>
+                    <h1 class="fk-page-title">{escape(title)}</h1>
+                    <p class="fk-page-subtitle">{escape(subtitle)}</p>
                 </div>
                 <div class="fk-status-pill">ALPHA · OPEN SOURCE</div>
             </div>
-            <svg class="fk-hero-art" viewBox="0 0 300 190" role="img"
-                 aria-label="Illustrative curtain wall facade with animated wind flow">
+            <svg class="fk-hero-art" viewBox="0 0 420 230" role="img"
+                 aria-label="Animated architectural curtain wall visualization">
                 <defs>
                     <linearGradient id="fk-hero-pane" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color="#e8f3f4"/>
-                        <stop offset="1" stop-color="#d5e8e9"/>
+                        <stop offset="0" stop-color="#d7f5ef" stop-opacity=".95"/>
+                        <stop offset=".55" stop-color="#8fc9c9" stop-opacity=".65"/>
+                        <stop offset="1" stop-color="#2e737f" stop-opacity=".55"/>
+                    </linearGradient>
+                    <linearGradient id="fk-hero-edge" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#9af4df"/>
+                        <stop offset="1" stop-color="#3d9caa"/>
                     </linearGradient>
                 </defs>
-                <path d="M88 35 L246 18 L246 166 L88 183 Z"
-                      fill="url(#fk-hero-pane)" stroke="#6e9f9e" stroke-width="2"/>
+                <path d="M118 28 L352 7 L352 190 L118 212 Z"
+                      fill="url(#fk-hero-pane)" stroke="url(#fk-hero-edge)" stroke-width="2.4"/>
+                <path d="M118 28 L352 7 L352 190 L118 212 Z"
+                      fill="none" stroke="#b7fff0" stroke-opacity=".55" stroke-width="5"/>
                 <path class="fk-hero-mullion"
-                      d="M140 29 V177 M193 23 V172 M88 84 L246 67 M88 134 L246 117"/>
+                      d="M176 23 V207 M234 18 V201 M293 12 V196
+                         M118 74 L352 54 M118 120 L352 99 M118 165 L352 145"/>
                 <path class="fk-hero-flow"
-                      d="M9 61 C35 49 52 52 80 62
-                         M5 95 C34 83 54 88 80 99
-                         M12 132 C38 121 55 123 81 135"/>
+                      d="M10 52 C43 29 75 36 108 58
+                         M4 91 C43 67 76 75 108 97
+                         M12 133 C44 111 78 117 108 139
+                         M14 174 C46 153 76 158 108 181"/>
                 <path class="fk-hero-flow"
-                      d="M255 47 C275 39 286 41 296 46
-                         M255 147 C275 139 287 142 296 148"/>
-                <circle class="fk-hero-dot" cx="77" cy="62" r="3.5"/>
-                <circle class="fk-hero-dot" cx="78" cy="99" r="3.5" style="animation-delay:.5s"/>
-                <circle class="fk-hero-dot" cx="78" cy="135" r="3.5" style="animation-delay:1s"/>
-                <path d="M88 183 L246 166" stroke="#4c8182" stroke-width="4" opacity=".22"/>
+                      d="M365 46 C385 33 398 36 414 43
+                         M366 160 C387 147 400 150 416 157"/>
+                <circle class="fk-hero-dot" cx="108" cy="58" r="4"/>
+                <circle class="fk-hero-dot" cx="108" cy="97" r="4" style="animation-delay:.4s"/>
+                <circle class="fk-hero-dot" cx="108" cy="139" r="4" style="animation-delay:.8s"/>
+                <circle class="fk-hero-dot" cx="108" cy="181" r="4" style="animation-delay:1.2s"/>
+                <path d="M118 212 L352 190" stroke="#a8fff0" stroke-width="5" opacity=".4"/>
+                <path d="M135 42 L135 194 M252 18 V198" stroke="#fff" stroke-width="1"
+                      stroke-opacity=".2" stroke-dasharray="3 7"/>
             </svg>
         </div>
         """,
@@ -719,4 +894,76 @@ def render_extrusion_process_visual(alloy: str, temper: str, thickness_mm: float
         "A conceptual manufacturing visual to give the material-property lookup context.",
         svg,
         "MATERIAL OVERVIEW",
+    )
+
+
+
+def render_report_preview(project: str, report_title: str, calculation_type: str) -> None:
+    """Render a dark animated document preview for the report builder."""
+    project_text = escape(project or "Untitled project")
+    title_text = escape(report_title or "Engineering calculation")
+    calc_text = escape(calculation_type or "Calculation report")
+    st.markdown(
+        f"""
+        <div class="fk-report-card">
+            <div class="fk-report-topline">
+                <span><i class="fk-live-dot"></i>DOCUMENT PREVIEW</span>
+                <span>PDF · A4</span>
+            </div>
+            <div class="fk-report-title">{title_text}</div>
+            <div class="fk-report-meta">{project_text} &nbsp;·&nbsp; {calc_text}</div>
+            <div class="fk-report-paper">
+                <div class="fk-paper-brand">FACADEKIT / ENGINEERING</div>
+                <div class="fk-paper-heading">{title_text}</div>
+                <div class="fk-paper-copy">{project_text} · Calculation summary</div>
+                <div class="fk-paper-rule"></div>
+                <div style="font-size:8px;font-weight:800;color:#2c6470;">01 &nbsp; DESIGN BASIS</div>
+                <div style="height:4px;width:82%;background:#dce8eb;border-radius:5px;margin-top:5px;"></div>
+                <div style="height:4px;width:57%;background:#e5edef;border-radius:5px;margin-top:4px;"></div>
+                <div class="fk-paper-rule"></div>
+                <div style="font-size:8px;font-weight:800;color:#2c6470;">02 &nbsp; CALCULATION OUTPUT</div>
+                <div class="fk-paper-chart">
+                    <i class="fk-paper-bar" style="height:43%;"></i>
+                    <i class="fk-paper-bar" style="height:72%;"></i>
+                    <i class="fk-paper-bar" style="height:55%;"></i>
+                    <i class="fk-paper-bar" style="height:91%;"></i>
+                    <i class="fk-paper-bar" style="height:64%;"></i>
+                </div>
+                <div class="fk-paper-rule"></div>
+                <div style="display:flex;justify-content:space-between;font-size:7px;color:#718895;">
+                    <span>INPUTS & ASSUMPTIONS</span><span>REVIEW COPY</span>
+                </div>
+            </div>
+            <div class="fk-report-status">
+                <span>Report assembly</span><strong>READY TO GENERATE</strong>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_report_workflow() -> None:
+    """Render the report preparation stages."""
+    st.markdown(
+        """
+        <div class="fk-workflow">
+            <div class="fk-workflow-step">
+                <div class="fk-workflow-num">01</div>
+                <div><div class="fk-workflow-label">Project details</div>
+                     <div class="fk-workflow-desc">Identify the calculation</div></div>
+            </div>
+            <div class="fk-workflow-step">
+                <div class="fk-workflow-num">02</div>
+                <div><div class="fk-workflow-label">Technical content</div>
+                     <div class="fk-workflow-desc">Inputs, results and assumptions</div></div>
+            </div>
+            <div class="fk-workflow-step">
+                <div class="fk-workflow-num">03</div>
+                <div><div class="fk-workflow-label">Generate PDF</div>
+                     <div class="fk-workflow-desc">Download a review record</div></div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
