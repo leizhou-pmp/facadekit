@@ -14,6 +14,11 @@ from facadekit.beam import (
     continuous_beam,
     simply_supported_beam,
 )
+from facadekit.materials import (
+    AluminiumExtrusionMaterial,
+    get_aluminium_extrusion_material,
+    list_aluminium_extrusion_materials,
+)
 from facadekit.load_combinations import (
     LoadCombination,
     combine_load_effects,
@@ -41,6 +46,7 @@ __all__ = [
     "BeamDistributedLoad",
     "BeamPointLoad",
     "BeamResult",
+    "AluminiumExtrusionMaterial",
     "BendingStressCheck",
     "CalculationReport",
     "ContinuousBeamResult",
@@ -57,6 +63,8 @@ __all__ = [
     "combine_load_effects",
     "composite_rectangular_section",
     "continuous_beam",
+    "get_aluminium_extrusion_material",
+    "list_aluminium_extrusion_materials",
     "load_effect_envelope",
     "mullion_line_load_kN_per_m",
     "net_facade_pressure",
