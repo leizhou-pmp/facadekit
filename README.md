@@ -85,6 +85,18 @@ print(result.support_reactions_n)
 print(result.spans[0].max_bending_moment_nm)
 ```
 
+## End-to-end transom and PDF example
+
+After installing the optional PDF dependency, run:
+
+```bash
+python -m pip install -e ".[pdf]"
+python examples/transom_report.py
+```
+
+The example writes `facadekit-transom-example.pdf` in the working directory.
+All coefficients and combination factors in the example are illustrative only.
+
 ## Quick start: load combinations
 
 ```python
