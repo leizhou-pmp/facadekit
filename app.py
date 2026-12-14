@@ -8,6 +8,7 @@ Run with:
 import streamlit as st
 
 from facadekit.beam import (
+    BeamDistributedLoad,
     BeamPointLoad,
     cantilever_beam,
     check_bending_stress,
@@ -243,6 +244,7 @@ with continuous_tab:
     span_lengths = []
     span_udls = []
     point_loads = []
+    partial_loads = []
     st.markdown("**Span loading**")
     span_columns = st.columns(int(span_count))
     for index, column in enumerate(span_columns):
@@ -253,9 +255,45 @@ with continuous_tab:
                 key=f"continuous_span_length_{index}",
             )
             udl = st.number_input(
-                "UDL (kN/m)", min_value=0.0, value=1.0, step=0.1,
+                "Full-span UDL (kN/m)", min_value=0.0, value=1.0, step=0.1,
                 key=f"continuous_udl_{index}",
             )
+            span_partial_loads = []
+            partial_enabled = st.checkbox(
+                "Add partial-span UDL",
+                value=False,
+                key=f"continuous_partial_enabled_{index}",
+            )
+            if partial_enabled:
+                partial_start = st.number_input(
+                    "Partial UDL start (m)",
+                    min_value=0.0,
+                    value=float(span_length * 0.25),
+                    step=0.1,
+                    key=f"continuous_partial_start_{index}",
+                )
+                partial_end = st.number_input(
+                    "Partial UDL end (m)",
+                    min_value=0.0,
+                    value=float(span_length * 0.75),
+                    step=0.1,
+                    key=f"continuous_partial_end_{index}",
+                )
+                partial_intensity = st.number_input(
+                    "Partial UDL (kN/m)",
+                    min_value=0.0,
+                    value=1.0,
+                    step=0.1,
+                    key=f"continuous_partial_intensity_{index}",
+                )
+                if partial_intensity > 0.0:
+                    span_partial_loads.append(
+                        BeamDistributedLoad(
+                            start_m=float(partial_start),
+                            end_m=float(partial_end),
+                            magnitude_n_per_m=float(partial_intensity) * 1_000.0,
+                        )
+                    )
             point_load = st.number_input(
                 "Point load (kN)", min_value=0.0, value=0.0, step=0.5,
                 key=f"continuous_point_load_{index}",
@@ -270,6 +308,7 @@ with continuous_tab:
             )
             span_lengths.append(float(span_length))
             span_udls.append(float(udl) * 1_000.0)
+            partial_loads.append(span_partial_loads)
             span_loads = []
             if point_load > 0.0:
                 span_loads.append(
@@ -293,6 +332,7 @@ with continuous_tab:
             second_moment_area_m4=continuous_section.second_moment_area_x_m4,
             udl_n_per_m=span_udls,
             point_loads_by_span=point_loads,
+            distributed_loads_by_span=partial_loads,
         )
         st.divider()
         st.markdown("**Support reactions (positive upward)**")
