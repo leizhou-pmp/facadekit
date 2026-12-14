@@ -403,7 +403,8 @@ def apply_app_theme() -> None:
         .fk-paper-chart { display:flex; gap:5px; align-items:flex-end; height:48px;
             padding:5px 7px; border-radius:5px; background:#f2f7f8; }
         .fk-paper-bar { flex:1; border-radius:3px 3px 0 0;
-            background:linear-gradient(180deg,#31b49f,#347d98); animation:fk-bars 2.5s ease-in-out infinite alternate; }
+            background:linear-gradient(180deg,#31b49f,#347d98);
+            animation:fk-bars 2.5s ease-in-out infinite alternate; }
         .fk-paper-bar:nth-child(2) { animation-delay:.25s; }
         .fk-paper-bar:nth-child(3) { animation-delay:.5s; }
         .fk-paper-bar:nth-child(4) { animation-delay:.75s; }
@@ -436,7 +437,9 @@ def apply_app_theme() -> None:
             border-radius:12px; padding:12px; background:rgba(240,255,252,.06);
         }
         .fk-report-small-stat span { display:block; color:#9cbac5; font-size:9px; }
-        .fk-report-small-stat strong { display:block; color:#f1fffb; font-size:16px; margin-top:4px; }
+        .fk-report-small-stat strong {
+            display:block; color:#f1fffb; font-size:16px; margin-top:4px;
+        }
         @keyframes fk-paper-float {
             0%,100% { transform:translateY(0) rotate(-1.1deg); }
             50% { transform:translateY(-7px) rotate(.35deg); }
@@ -917,11 +920,17 @@ def render_report_preview(project: str, report_title: str, calculation_type: str
                 <div class="fk-paper-heading">{title_text}</div>
                 <div class="fk-paper-copy">{project_text} · Calculation summary</div>
                 <div class="fk-paper-rule"></div>
-                <div style="font-size:8px;font-weight:800;color:#2c6470;">01 &nbsp; DESIGN BASIS</div>
-                <div style="height:4px;width:82%;background:#dce8eb;border-radius:5px;margin-top:5px;"></div>
-                <div style="height:4px;width:57%;background:#e5edef;border-radius:5px;margin-top:4px;"></div>
+                <div style="font-size:8px;font-weight:800;color:#2c6470;">
+                    01 &nbsp; DESIGN BASIS
+                </div>
+                <div style="height:4px;width:82%;background:#dce8eb;
+                            border-radius:5px;margin-top:5px;"></div>
+                <div style="height:4px;width:57%;background:#e5edef;
+                            border-radius:5px;margin-top:4px;"></div>
                 <div class="fk-paper-rule"></div>
-                <div style="font-size:8px;font-weight:800;color:#2c6470;">02 &nbsp; CALCULATION OUTPUT</div>
+                <div style="font-size:8px;font-weight:800;color:#2c6470;">
+                    02 &nbsp; CALCULATION OUTPUT
+                </div>
                 <div class="fk-paper-chart">
                     <i class="fk-paper-bar" style="height:43%;"></i>
                     <i class="fk-paper-bar" style="height:72%;"></i>
@@ -930,7 +939,8 @@ def render_report_preview(project: str, report_title: str, calculation_type: str
                     <i class="fk-paper-bar" style="height:64%;"></i>
                 </div>
                 <div class="fk-paper-rule"></div>
-                <div style="display:flex;justify-content:space-between;font-size:7px;color:#718895;">
+                <div style="display:flex;justify-content:space-between;
+                            font-size:7px;color:#718895;">
                     <span>INPUTS & ASSUMPTIONS</span><span>REVIEW COPY</span>
                 </div>
             </div>
