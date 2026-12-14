@@ -17,22 +17,25 @@ render_page_header(
 )
 render_section_heading("Report details", "Provide project information, calculation basis, results and review notes.", "01 · REPORT CONTENT")
 
-project = st.text_input("Project name", "Example project")
-title = st.text_input("Report title", "Facade engineering calculation")
-calculation = st.text_input("Calculation type", "User-defined calculation")
-inputs_text = st.text_area(
-    "Inputs (JSON object)", '{"Span": "3.6 m", "Net pressure": "-1.0 kPa"}', height=140
-)
-results_text = st.text_area(
-    "Results (JSON object)",
-    '{"Maximum moment": "2.4 kN·m", "Deflection": "7.2 mm"}',
-    height=140,
-)
-assumptions_text = st.text_area("Assumptions (one per line)", "Prismatic elastic member.")
-warnings_text = st.text_area(
-    "Warnings and limitations (one per line)",
-    "Engineering review required; not a compliance certificate.",
-)
+with st.container(border=True):
+    st.markdown("**Report content**")
+    project = st.text_input("Project name", "Example project")
+    title = st.text_input("Report title", "Facade engineering calculation")
+    calculation = st.text_input("Calculation type", "User-defined calculation")
+    inputs_text = st.text_area(
+        "Inputs (JSON object)", '{"Span": "3.6 m", "Net pressure": "-1.0 kPa"}', height=140
+    )
+    results_text = st.text_area(
+        "Results (JSON object)",
+        '{"Maximum moment": "2.4 kN·m", "Deflection": "7.2 mm"}',
+        height=140,
+    )
+    assumptions_text = st.text_area("Assumptions (one per line)", "Prismatic elastic member.")
+    warnings_text = st.text_area(
+        "Warnings and limitations (one per line)",
+        "Engineering review required; not a compliance certificate.",
+    )
+
 if st.button("Generate PDF report", type="primary"):
     try:
         inputs = json.loads(inputs_text)
