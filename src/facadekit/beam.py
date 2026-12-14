@@ -338,6 +338,21 @@ class BeamPointLoad:
 
 
 @dataclass(frozen=True)
+class BeamDistributedLoad:
+    """A downward uniform distributed load over part or all of one span."""
+    start_m: float
+    end_m: float
+    magnitude_n_per_m: float
+
+    def __post_init__(self) -> None:
+        _non_negative("start_m", self.start_m)
+        end = _non_negative("end_m", self.end_m)
+        _non_negative("magnitude_n_per_m", self.magnitude_n_per_m)
+        if end <= self.start_m:
+            raise ValueError("end_m must be greater than start_m")
+
+
+@dataclass(frozen=True)
 class ContinuousSpanResult:
     """Analysis result for one span of a continuous beam.
 
@@ -365,6 +380,28 @@ class ContinuousBeamResult:
     support_rotations_rad: tuple[float, ...]
     spans: tuple[ContinuousSpanResult, ...]
     total_applied_load_n: float
+
+
+def _distributed_load_consistent_components(
+    span_m: float,
+    load: BeamDistributedLoad,
+) -> tuple[float, float, float, float]:
+    """Exact consistent nodal load components for a partial uniform load."""
+    a, b = load.start_m / span_m, load.end_m / span_m
+
+    def integrals(r: float) -> tuple[float, float, float, float]:
+        return (
+            r - r**3 + 0.5 * r**4,
+            0.5 * r**2 - (2.0 / 3.0) * r**3 + 0.25 * r**4,
+            r**3 - 0.5 * r**4,
+            -(1.0 / 3.0) * r**3 + 0.25 * r**4,
+        )
+
+    left, right = integrals(a), integrals(b)
+    d = tuple(y - x for x, y in zip(left, right, strict=True))
+    q = load.magnitude_n_per_m
+    return (-q * span_m * d[0], -q * span_m**2 * d[1],
+            -q * span_m * d[2], -q * span_m**2 * d[3])
 
 
 def _solve_linear_system(matrix: list[list[float]], rhs: list[float]) -> list[float]:
@@ -409,6 +446,11 @@ def continuous_beam(
         | tuple[tuple[BeamPointLoad, ...], ...]
         | None
     ) = None,
+    distributed_loads_by_span: (
+        list[list[BeamDistributedLoad]]
+        | tuple[tuple[BeamDistributedLoad, ...], ...]
+        | None
+    ) = None,
 ) -> ContinuousBeamResult:
     """Analyse a prismatic multi-span continuous beam with simple vertical supports.
 
@@ -426,6 +468,9 @@ def continuous_beam(
             Each item is a BeamPointLoad whose position is measured from the
             left end of its span and whose magnitude is a downward load (N).
             Any number of point loads may be supplied per span.
+        distributed_loads_by_span: Optional sequence with one sequence per
+            span. Each BeamDistributedLoad defines a uniform downward load
+            over a partial or full span. Loads are additive and may overlap.
 
     Returns:
         Support reactions (positive upward), support rotations (radians), and
@@ -436,8 +481,7 @@ def continuous_beam(
         This is an Euler-Bernoulli direct-stiffness solution for prismatic
         spans, constant EI, rigid continuity at supports, and vertical
         support restraints at every node. It does not model support settlement,
-        rotational springs, overhangs, partial-span UDLs, variable EI, or
-        member design resistance.
+        rotational springs, overhangs, variable EI, or member design resistance.
     """
     from collections.abc import Sequence
 
@@ -495,6 +539,27 @@ def continuous_beam(
                 checked.append(load)
             point_load_groups.append(checked)
 
+    distributed_load_groups: list[list[BeamDistributedLoad]] = [
+        [BeamDistributedLoad(0.0, length, udl)] if udl > 0.0 else []
+        for length, udl in zip(lengths, udl_values, strict=True)
+    ]
+    if distributed_loads_by_span is not None:
+        if not isinstance(distributed_loads_by_span, (list, tuple)):
+            raise TypeError("distributed_loads_by_span must be a sequence")
+        if len(distributed_loads_by_span) != span_count:
+            raise ValueError("distributed_loads_by_span must contain one sequence per span")
+        for span_index, loads in enumerate(distributed_loads_by_span):
+            if not isinstance(loads, (list, tuple)):
+                raise TypeError(f"distributed_loads_by_span[{span_index}] must be a sequence")
+            for load in loads:
+                if not isinstance(load, BeamDistributedLoad):
+                    raise TypeError("each distributed load must be a BeamDistributedLoad")
+                _point_position("distributed load start_m", load.start_m, lengths[span_index])
+                _point_position("distributed load end_m", load.end_m, lengths[span_index])
+                if load.end_m <= load.start_m:
+                    raise ValueError("distributed load end_m must exceed start_m")
+                distributed_load_groups[span_index].append(load)
+
     # Only rotations are unknown because vertical displacement is restrained
     # at every support. Assemble the rotational block of each Euler-Bernoulli
     # beam element stiffness matrix and its consistent load vector.
@@ -502,16 +567,18 @@ def continuous_beam(
     load_vector = [0.0 for _ in range(node_count)]
 
     for index, length in enumerate(lengths):
-        udl = udl_values[index]
         point_loads = point_load_groups[index]
+        distributed_loads = distributed_load_groups[index]
         k_factor = ei / length
         stiffness[index][index] += 4.0 * k_factor
         stiffness[index][index + 1] += 2.0 * k_factor
         stiffness[index + 1][index] += 2.0 * k_factor
         stiffness[index + 1][index + 1] += 4.0 * k_factor
 
-        load_vector[index] -= udl * length**2 / 12.0
-        load_vector[index + 1] += udl * length**2 / 12.0
+        for distributed_load in distributed_loads:
+            components = _distributed_load_consistent_components(length, distributed_load)
+            load_vector[index] += components[1]
+            load_vector[index + 1] += components[3]
         for point_load in point_loads:
             ratio = point_load.position_m / length
             n2 = length * (ratio - 2.0 * ratio**2 + ratio**3)
@@ -526,16 +593,19 @@ def continuous_beam(
     total_load = 0.0
 
     for index, length in enumerate(lengths):
-        udl = udl_values[index]
         point_loads = point_load_groups[index]
+        distributed_loads = distributed_load_groups[index]
         theta_left = rotations[index]
         theta_right = rotations[index + 1]
 
         # Consistent element load vector for [v_left, theta_left, v_right, theta_right].
-        f1 = -udl * length / 2.0
-        f2 = -udl * length**2 / 12.0
-        f3 = -udl * length / 2.0
-        f4 = udl * length**2 / 12.0
+        f1 = f2 = f3 = f4 = 0.0
+        for distributed_load in distributed_loads:
+            components = _distributed_load_consistent_components(length, distributed_load)
+            f1 += components[0]
+            f2 += components[1]
+            f3 += components[2]
+            f4 += components[3]
         for point_load in point_loads:
             ratio = point_load.position_m / length
             n1 = 1.0 - 3.0 * ratio**2 + 2.0 * ratio**3
@@ -559,107 +629,108 @@ def continuous_beam(
 
         support_reactions[index] += left_shear
         support_reactions[index + 1] += right_end_action
-        total_load += udl * length + sum(load.magnitude_n for load in point_loads)
+        total_load += sum(
+            load.magnitude_n_per_m * (load.end_m - load.start_m)
+            for load in distributed_loads
+        ) + sum(load.magnitude_n for load in point_loads)
 
         sorted_loads = sorted(point_loads, key=lambda load: load.position_m)
         load_positions = sorted({load.position_m for load in sorted_loads})
-        loads_at_position = {
-            position: sum(
-                load.magnitude_n
-                for load in sorted_loads
-                if load.position_m == position
+        all_breakpoints = sorted({
+            0.0, length, *load_positions,
+            *(point for load in distributed_loads for point in (load.start_m, load.end_m)),
+        })
+
+        def shear_before(x: float) -> float:
+            return (
+                left_shear
+                - sum(
+                    load.magnitude_n_per_m * max(0.0, min(x, load.end_m) - load.start_m)
+                    for load in distributed_loads
+                )
+                - sum(load.magnitude_n for load in sorted_loads if load.position_m < x)
             )
-            for position in load_positions
-        }
 
         def shear_after(x: float) -> float:
             return (
                 left_shear
-                - udl * x
                 - sum(
-                    load.magnitude_n
-                    for load in sorted_loads
-                    if load.position_m <= x
+                    load.magnitude_n_per_m * max(0.0, min(x, load.end_m) - load.start_m)
+                    for load in distributed_loads
                 )
+                - sum(load.magnitude_n for load in sorted_loads if load.position_m <= x)
+            )
+
+        def distributed_integral(x: float, power: int, divisor: float) -> float:
+            return sum(
+                load.magnitude_n_per_m
+                * (max(0.0, x - load.start_m)**power - max(0.0, x - load.end_m)**power)
+                / divisor
+                for load in distributed_loads
             )
 
         def moment_at(x: float) -> float:
             return (
                 left_end_moment
                 + left_shear * x
-                - udl * x**2 / 2.0
+                - distributed_integral(x, 2, 2.0)
                 - sum(
                     load.magnitude_n * max(0.0, x - load.position_m)
                     for load in sorted_loads
                 )
             )
 
-        shear_values = [shear_after(0.0)]
-        for position in load_positions:
-            if 0.0 < position < length:
-                before = (
-                    left_shear
-                    - udl * position
-                    - sum(
-                        load.magnitude_n
-                        for load in sorted_loads
-                        if load.position_m < position
-                    )
-                )
-                shear_values.extend([before, before - loads_at_position[position]])
-        shear_before_right_support = (
-            left_shear
-            - udl * length
-            - sum(
-                load.magnitude_n
-                for load in sorted_loads
-                if load.position_m < length
-            )
-        )
-        shear_values.append(shear_before_right_support)
+        shear_values = []
+        for position in all_breakpoints:
+            shear_values.extend([shear_before(position), shear_after(position)])
         max_shear = max((abs(value) for value in shear_values), default=0.0)
 
-        moment_candidates = [0.0, length, *load_positions]
-        breakpoints = [0.0, *load_positions, length]
-        for start, end in zip(breakpoints, breakpoints[1:], strict=False):
-            if end <= start or udl == 0.0:
+        moment_candidates = list(all_breakpoints)
+        for start, end in zip(all_breakpoints, all_breakpoints[1:], strict=False):
+            if end <= start:
                 continue
-            shear_at_start = shear_after(start)
-            zero_shear = start + shear_at_start / udl
-            if start < zero_shear < end:
-                moment_candidates.append(zero_shear)
+            midpoint = (start + end) / 2.0
+            active_intensity = sum(
+                load.magnitude_n_per_m
+                for load in distributed_loads
+                if load.start_m <= midpoint < load.end_m
+            )
+            if active_intensity > 0.0:
+                zero_shear = start + shear_after(start) / active_intensity
+                if start < zero_shear < end:
+                    moment_candidates.append(zero_shear)
 
         moment_location = max(moment_candidates, key=lambda x: abs(moment_at(x)))
         max_moment = moment_at(moment_location)
 
         def deflection_at(x: float) -> float:
-            load_integral = sum(
-                load.magnitude_n * max(0.0, x - load.position_m) ** 3 / 6.0
+            point_integral = sum(
+                load.magnitude_n * max(0.0, x - load.position_m)**3 / 6.0
                 for load in sorted_loads
             )
             integral = (
                 left_end_moment * x**2 / 2.0
                 + left_shear * x**3 / 6.0
-                - udl * x**4 / 24.0
-                - load_integral
+                - distributed_integral(x, 4, 24.0)
+                - point_integral
             )
             return -theta_left * x - integral / ei
 
         def slope_at(x: float) -> float:
-            load_integral = sum(
-                load.magnitude_n * max(0.0, x - load.position_m) ** 2 / 2.0
+            point_integral = sum(
+                load.magnitude_n * max(0.0, x - load.position_m)**2 / 2.0
                 for load in sorted_loads
             )
             integral = (
                 left_end_moment * x
                 + left_shear * x**2 / 2.0
-                - udl * x**3 / 6.0
-                - load_integral
+                - distributed_integral(x, 3, 6.0)
+                - point_integral
             )
             return -theta_left - integral / ei
 
         deflection_candidates = [0.0, length]
-        deflection_breakpoints = [0.0, *load_positions, length]
+        deflection_breakpoints = all_breakpoints
         for start, end in zip(deflection_breakpoints, deflection_breakpoints[1:], strict=False):
             if end <= start:
                 continue
