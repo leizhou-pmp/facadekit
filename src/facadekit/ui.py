@@ -322,7 +322,8 @@ def apply_app_theme() -> None:
         .fk-svg-load { stroke:#27958c; stroke-width:2.3; stroke-linecap:round;
             stroke-dasharray:7 7; animation: fk-flow 1.8s linear infinite; }
         .fk-svg-deflection { fill:none; stroke:#e19c43; stroke-width:3;
-            stroke-linecap:round; stroke-dasharray:8 6; animation: fk-draw 2.2s ease-in-out infinite alternate; }
+            stroke-linecap:round; stroke-dasharray:8 6;
+            animation: fk-draw 2.2s ease-in-out infinite alternate; }
         .fk-svg-metal { fill:url(#fk-metal-grad); stroke:#478b89; stroke-width:2.5; }
         .fk-svg-inner { fill:#fbfdfd; stroke:#478b89; stroke-width:1.5; }
         .fk-svg-highlight { fill:none; stroke:#55aaa0; stroke-width:4;
@@ -377,16 +378,22 @@ def render_page_header(title: str, subtitle: str, section: str = "ENGINEERING WO
                 </div>
                 <div class="fk-status-pill">ALPHA · OPEN SOURCE</div>
             </div>
-            <svg class="fk-hero-art" viewBox="0 0 300 190" role="img" aria-label="Illustrative curtain wall facade with animated wind flow">
+            <svg class="fk-hero-art" viewBox="0 0 300 190" role="img"
+                 aria-label="Illustrative curtain wall facade with animated wind flow">
                 <defs>
                     <linearGradient id="fk-hero-pane" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0" stop-color="#e8f3f4"/><stop offset="1" stop-color="#d5e8e9"/>
+                        <stop offset="0" stop-color="#e8f3f4"/>
+                        <stop offset="1" stop-color="#d5e8e9"/>
                     </linearGradient>
                 </defs>
-                <path d="M88 35 L246 18 L246 166 L88 183 Z" fill="url(#fk-hero-pane)" stroke="#6e9f9e" stroke-width="2"/>
-                <path class="fk-hero-mullion" d="M140 29 V177 M193 23 V172 M88 84 L246 67 M88 134 L246 117"/>
-                <path class="fk-hero-flow" d="M9 61 C35 49 52 52 80 62 M5 95 C34 83 54 88 80 99 M12 132 C38 121 55 123 81 135"/>
-                <path class="fk-hero-flow" d="M255 47 C275 39 286 41 296 46 M255 147 C275 139 287 142 296 148"/>
+                <path d="M88 35 L246 18 L246 166 L88 183 Z"
+                      fill="url(#fk-hero-pane)" stroke="#6e9f9e" stroke-width="2"/>
+                <path class="fk-hero-mullion"
+                      d="M140 29 V177 M193 23 V172 M88 84 L246 67 M88 134 L246 117"/>
+                <path class="fk-hero-flow"
+                      d="M9 61 C35 49 52 52 80 62 M5 95 C34 83 54 88 80 99 M12 132 C38 121 55 123 81 135"/>
+                <path class="fk-hero-flow"
+                      d="M255 47 C275 39 286 41 296 46 M255 147 C275 139 287 142 296 148"/>
                 <circle class="fk-hero-dot" cx="77" cy="62" r="3.5"/>
                 <circle class="fk-hero-dot" cx="78" cy="99" r="3.5" style="animation-delay:.5s"/>
                 <circle class="fk-hero-dot" cx="78" cy="135" r="3.5" style="animation-delay:1s"/>
@@ -427,7 +434,8 @@ def _diagram_card(title: str, subtitle: str, svg: str, tag: str = "ENGINEERING S
             </div>
             {svg}
             <div class="fk-diagram-note">
-                Illustrative diagram only — not to scale and not a substitute for the numerical calculation.
+                Illustrative diagram only — not to scale and not a substitute for
+                the numerical calculation.
             </div>
         </div>
         """,
@@ -524,7 +532,9 @@ def render_section_visual(
       <path d="M{x:.1f} {y-22:.1f} V{y-10:.1f} M{x+outer_w:.1f} {y-22:.1f} V{y-10:.1f}
                M{x:.1f} {y-17:.1f} H{x+outer_w:.1f}" class="fk-dimension"
             marker-start="url(#fk-dim-arrow)" marker-end="url(#fk-dim-arrow)"/>
-      <text x="345" y="{y-25:.1f}" text-anchor="middle" class="fk-svg-strong">Width {width:g} mm</text>
+      <text x="345" y="{y-25:.1f}" text-anchor="middle" class="fk-svg-strong">
+        Width {width:g} mm
+      </text>
       <path d="M{x+outer_w+22:.1f} {y:.1f} H{x+outer_w+10:.1f}
                M{x+outer_w+22:.1f} {y+outer_h:.1f} H{x+outer_w+10:.1f}
                M{x+outer_w+17:.1f} {y:.1f} V{y+outer_h:.1f}" class="fk-dimension"
@@ -581,7 +591,10 @@ def render_beam_visual(
         f"M{x0} {beam_y} Q{(x0+x1)/2:.1f} {beam_y+amplitude*1.9:.1f} {x1} {beam_y}"
     )
     if is_cantilever:
-        deflection_path = f"M{x0} {beam_y} Q{x0+180} {beam_y+amplitude*.8:.1f} {x1} {beam_y+amplitude:.1f}"
+        deflection_path = (
+            f"M{x0} {beam_y} Q{x0+180} {beam_y+amplitude*.8:.1f} "
+            f"{x1} {beam_y+amplitude:.1f}"
+        )
     svg = f"""
     <svg class="fk-diagram-svg" viewBox="0 0 720 210" role="img"
          aria-label="{escape(model)} beam load and deflection schematic">
@@ -682,13 +695,16 @@ def render_extrusion_process_visual(alloy: str, temper: str, thickness_mm: float
       <rect x="58" y="58" width="101" height="76" rx="5" fill="#c4d3dc" stroke="#8198a7"/>
       <path d="M88 75 H130 V117 H88 Z" fill="#f8fbfc" stroke="#577e88" stroke-width="4"/>
       <path d="M171 96 H230" stroke="#26958c" stroke-width="3" marker-end="url(#fk-extrude-arrow)"/>
-      <path d="M230 70 H610 V122 H230 Z" fill="url(#fk-extrude-metal)" stroke="#548d8b" stroke-width="2"/>
+      <path d="M230 70 H610 V122 H230 Z" fill="url(#fk-extrude-metal)"
+            stroke="#548d8b" stroke-width="2"/>
       <path d="M230 86 H610 M230 106 H610" stroke="#eaf4f3" stroke-width="2" opacity=".8"/>
       <path class="fk-svg-highlight" d="M240 96 H600"/>
       <path d="M610 70 L660 82 V110 L610 122 Z" fill="#d4e5e5" stroke="#548d8b" stroke-width="2"/>
       <path d="M624 81 L647 87 V105 L624 111 Z" fill="#f7fbfb" stroke="#548d8b" stroke-width="2"/>
       <text x="108" y="166" text-anchor="middle" class="fk-svg-small">DIE / PROFILE FORM</text>
-      <text x="420" y="58" text-anchor="middle" class="fk-svg-strong">EXTRUDED ALUMINIUM PROFILE</text>
+      <text x="420" y="58" text-anchor="middle" class="fk-svg-strong">
+        EXTRUDED ALUMINIUM PROFILE
+      </text>
       <text x="420" y="151" text-anchor="middle" class="fk-svg-label">
         {escape(alloy)} · {escape(temper)} · entered thickness {thickness_mm:g} mm
       </text>
