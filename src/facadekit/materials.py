@@ -26,9 +26,15 @@ class AluminiumExtrusionMaterial:
 
 
 _MATERIALS = (
-    AluminiumExtrusionMaterial("6060", "T5", 0.0, 12.0, 150.0, 110.0, None),
-    AluminiumExtrusionMaterial("6060", "T5", 12.0, 25.0, 145.0, 105.0, None),
-    AluminiumExtrusionMaterial("6060", "T6", 0.0, 25.0, 205.0, 170.0, None),
+    AluminiumExtrusionMaterial(
+        "6060", "T5", 0.0, 12.0, 150.0, 110.0, None, modulus_source=None
+    ),
+    AluminiumExtrusionMaterial(
+        "6060", "T5", 12.0, 25.0, 145.0, 105.0, None, modulus_source=None
+    ),
+    AluminiumExtrusionMaterial(
+        "6060", "T6", 0.0, 25.0, 205.0, 170.0, None, modulus_source=None
+    ),
     AluminiumExtrusionMaterial("6061", "T6", 0.0, None, 260.0, 240.0, 69.0),
     AluminiumExtrusionMaterial("6063", "T5", 0.0, 12.0, 150.0, 110.0, 69.0),
     AluminiumExtrusionMaterial("6063", "T5", 12.0, 25.0, 145.0, 105.0, 69.0),
