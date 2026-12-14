@@ -23,9 +23,11 @@ engineering research, independent verification or project-specific data.
    cases include hand-derived reactions, support moments, and deflection
    extrema. Further independent partial-patch benchmarks and discontinuity
    edge cases remain open.
-2. **Aluminium section design:** add traceable alloy/temper material records,
-   section classification and local buckling only after verified source data
-   and edition-specific design method reviews are available.
+2. **Aluminium section design:** an initial traceable alloy/temper/thickness
+   material-property lookup is available for selected extrusions. Structural
+   plate-element classification, local buckling and member resistance remain
+   open and require licensed AS/NZS 1664.1 method review plus independent
+   validation.
 3. **Wind standards adapters:** implement selected AS/NZS 1170.2 procedures only
    with explicit edition, clauses, geographic inputs, terrain/exposure,
    pressure zones and independent benchmark cases.
