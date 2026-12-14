@@ -837,6 +837,28 @@ def apply_app_theme() -> None:
             .fk-section-height-dim span { height:82px; }
         }
 
+        @media(max-width:600px) {
+            .stTabs [data-baseweb="tab-list"] {
+                display:flex !important;
+                flex-wrap:wrap !important;
+                overflow:visible !important;
+                width:100% !important;
+                height:auto !important;
+                gap:6px !important;
+            }
+            .stTabs [data-baseweb="tab"] {
+                flex:1 1 calc(50% - 6px) !important;
+                min-width:0 !important;
+                max-width:none !important;
+                height:auto !important;
+                min-height:40px;
+                padding:8px 6px !important;
+                white-space:normal !important;
+                text-align:center !important;
+                justify-content:center !important;
+                line-height:1.25 !important;
+            }
+        }
         .fk-engineering-notice {
             display:flex;align-items:center;gap:11px;
             padding:11px 15px;margin:0 0 17px;
