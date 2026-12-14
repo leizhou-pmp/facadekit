@@ -17,9 +17,12 @@ engineering research, independent verification or project-specific data.
 
 ## Next engineering milestones
 
-1. **Independent benchmark suite:** publish hand calculations and cross-check
-   cases for partial load patches, eccentric loads, support reactions and
-   deflection extrema, including edge cases for load discontinuities.
+1. **Independent benchmark suite:** an initial reference set now covers
+   eccentric point-loaded simple beams, cantilevers with internal point loads,
+   and two-span continuous beams with equal and one-sided UDL. The published
+   cases include hand-derived reactions, support moments, and deflection
+   extrema. Further independent partial-patch benchmarks and discontinuity
+   edge cases remain open.
 2. **Aluminium section design:** add traceable alloy/temper material records,
    section classification and local buckling only after verified source data
    and edition-specific design method reviews are available.
