@@ -1,4 +1,6 @@
-"""Visual Streamlit report builder for FacadeKit."""
+"""Interactive engineering report studio for FacadeKit."""
+
+from __future__ import annotations
 
 import json
 
@@ -19,142 +21,174 @@ st.set_page_config(
 apply_app_theme()
 render_page_header(
     "Engineering report studio",
-    "Turn verified calculation data into a structured, presentation-ready engineering PDF record.",
+    "Assemble structured, sign-off-ready A4 PDF calculation records directly from tables "
+    "or imported FacadeKit calculations.",
     "DOCUMENTATION WORKSPACE",
 )
 render_report_workflow()
 
-stat_columns = st.columns(3)
-stat_columns[0].markdown(
-    '<div class="fk-report-small-stat"><span>DOCUMENT FORMAT</span>'
-    '<strong>A4 · PDF</strong></div>',
-    unsafe_allow_html=True,
+draft = st.session_state.get("fk_report_draft")
+if draft:
+    st.info(
+        f"Imported active calculation draft: **{draft['title']}** ({draft['project_name']}). "
+        "Edit any field below before exporting."
+    )
+
+default_project = draft["project_name"] if draft else "Example project"
+default_title = draft["title"] if draft else "Facade engineering calculation"
+default_calc = draft["calculation_type"] if draft else "User-defined calculation"
+default_inputs = (
+    [{"Parameter": k, "Value": str(v)} for k, v in draft["inputs"].items()]
+    if draft
+    else [
+        {"Parameter": "Span", "Value": "3.6 m"},
+        {"Parameter": "Net wind pressure", "Value": "-1.0 kPa"},
+        {"Parameter": "Section", "Value": "RHS 65 × 200 × 4 mm"},
+    ]
 )
-stat_columns[1].markdown(
-    '<div class="fk-report-small-stat"><span>CONTENT STRUCTURE</span>'
-    '<strong>Inputs · Results · Assumptions</strong></div>',
-    unsafe_allow_html=True,
+default_results = (
+    [{"Parameter": k, "Value": str(v)} for k, v in draft["results"].items()]
+    if draft
+    else [
+        {"Parameter": "Maximum moment", "Value": "2.40 kN·m"},
+        {"Parameter": "Maximum deflection", "Value": "7.20 mm (PASS L/250)"},
+    ]
 )
-stat_columns[2].markdown(
-    '<div class="fk-report-small-stat"><span>INTENDED USE</span>'
-    '<strong>Engineering review record</strong></div>',
-    unsafe_allow_html=True,
+default_assumptions = (
+    "\n".join(draft["assumptions"])
+    if draft
+    else "Prismatic elastic Euler-Bernoulli member.\nSimply supported at both ends."
+)
+default_warnings = (
+    "\n".join(draft["warnings"])
+    if draft
+    else "Engineering review required; not a code compliance certificate."
 )
 
-st.write("")
 render_section_heading(
     "Build your calculation report",
-    "Add project identity and technical content on the left. The animated preview "
-    "on the right shows the report layout.",
+    "Edit project identity and parameter tables on the left; preview and export on the right.",
     "REPORT CONFIGURATION",
 )
 
-left, right = st.columns([1.28, 0.92], gap="large")
+left, right = st.columns([1.25, 0.9], gap="large")
 
 with left:
     with st.container(border=True):
         st.markdown("**01 / Project identity**")
-        project = st.text_input("Project name", "Example project")
-        title = st.text_input("Report title", "Facade engineering calculation")
-        calculation = st.text_input("Calculation type", "User-defined calculation")
+        project = st.text_input("Project name", default_project)
+        title = st.text_input("Report title", default_title)
+        calculation = st.text_input("Calculation type", default_calc)
 
     with st.container(border=True):
         st.markdown("**02 / Technical content**")
-        input_tab, result_tab = st.tabs(["Calculation inputs", "Calculated results"])
-        with input_tab:
-            inputs_text = st.text_area(
-                "Inputs · JSON object",
-                '{"Span": "3.6 m", "Net pressure": "-1.0 kPa"}',
-                height=170,
-                help="Enter a JSON object containing the verified input parameters and units.",
+        in_tab, res_tab, json_tab = st.tabs(
+            ["Inputs table", "Results table", "Import JSON (optional)"]
+        )
+        with in_tab:
+            edited_inputs = st.data_editor(
+                default_inputs,
+                num_rows="dynamic",
+                use_container_width=True,
+                hide_index=True,
+                key=f"rb_inputs_{default_title}",
             )
-        with result_tab:
-            results_text = st.text_area(
-                "Results · JSON object",
-                '{"Maximum moment": "2.4 kN·m", "Deflection": "7.2 mm"}',
-                height=170,
-                help="Enter a JSON object containing the results you have reviewed.",
+        with res_tab:
+            edited_results = st.data_editor(
+                default_results,
+                num_rows="dynamic",
+                use_container_width=True,
+                hide_index=True,
+                key=f"rb_results_{default_title}",
+            )
+        with json_tab:
+            raw_json = st.text_area(
+                "Paste JSON with 'inputs' and 'results' objects (optional)",
+                value="",
+                height=110,
+                placeholder='{"inputs": {"Span": "3.6 m"}, "results": {"Deflection": "7.2 mm"}}',
             )
 
     with st.container(border=True):
-        st.markdown("**03 / Engineering notes**")
+        st.markdown("**03 / Assumptions & engineering warnings**")
         notes_tab, limits_tab = st.tabs(["Assumptions", "Warnings & limitations"])
         with notes_tab:
             assumptions_text = st.text_area(
-                "One assumption per line",
-                "Prismatic elastic member.\nSimply supported at both ends.",
-                height=105,
+                "One assumption per line", default_assumptions, height=95
             )
         with limits_tab:
             warnings_text = st.text_area(
-                "One warning or limitation per line",
-                "Engineering review required; not a compliance certificate.",
-                height=105,
+                "One warning or limitation per line", default_warnings, height=95
             )
 
-    generate = st.button("Generate engineering PDF", type="primary", use_container_width=True)
+inputs_dict = {
+    str(r["Parameter"]).strip(): str(r["Value"]).strip()
+    for r in edited_inputs
+    if r.get("Parameter") and str(r["Parameter"]).strip()
+}
+results_dict = {
+    str(r["Parameter"]).strip(): str(r["Value"]).strip()
+    for r in edited_results
+    if r.get("Parameter") and str(r["Parameter"]).strip()
+}
+if raw_json.strip():
+    try:
+        parsed = json.loads(raw_json)
+        if isinstance(parsed.get("inputs"), dict):
+            inputs_dict = parsed["inputs"]
+        if isinstance(parsed.get("results"), dict):
+            results_dict = parsed["results"]
+    except json.JSONDecodeError as err:
+        st.error(f"JSON parse error: {err}")
 
 with right:
-    render_report_preview(project, title, calculation)
+    render_report_preview(project, title, calculation, len(inputs_dict), len(results_dict))
     with st.container(border=True):
-        st.markdown("**Included in the report**")
+        st.markdown("**Included in the exported PDF**")
         st.markdown(
             """
-            <div style="display:grid;gap:11px;margin-top:9px;">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="color:#15917f;font-size:17px;">✦</span>
-                <span style="font-size:12px;color:#32485a;">
-                  Project and calculation identification
-                </span>
+            <div style="display:grid;gap:6px;margin:6px 0 10px;">
+              <div class="fk-checklist-item">
+                <span class="fk-checklist-star">✦</span>
+                <span>Branded header &amp; project metadata block</span>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="color:#15917f;font-size:17px;">✦</span>
-                <span style="font-size:12px;color:#32485a;">User-supplied inputs and results</span>
+              <div class="fk-checklist-item">
+                <span class="fk-checklist-star">✦</span>
+                <span>Zebra-striped input and result tables</span>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="color:#15917f;font-size:17px;">✦</span>
-                <span style="font-size:12px;color:#32485a;">Assumptions and review warnings</span>
+              <div class="fk-checklist-item">
+                <span class="fk-checklist-star">✦</span>
+                <span>Assumptions, limitations &amp; notice callout</span>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="color:#15917f;font-size:17px;">✦</span>
-                <span style="font-size:12px;color:#32485a;">Traceable calculation record</span>
+              <div class="fk-checklist-item">
+                <span class="fk-checklist-star">✦</span>
+                <span>Prepared / Checked / Date sign-off grid</span>
               </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        st.caption(
-            "The PDF is a formatted record of the information you provide. "
-            "It does not independently verify calculations or certify code compliance."
-        )
-
-if generate:
-    try:
-        inputs = json.loads(inputs_text)
-        results = json.loads(results_text)
-        if not isinstance(inputs, dict) or not isinstance(results, dict):
-            raise ValueError("Inputs and results must each be JSON objects.")
-        report = CalculationReport(
-            title=title,
-            project_name=project,
-            calculation_type=calculation,
-            inputs=inputs,
-            results=results,
-            assumptions=tuple(
-                line for line in assumptions_text.splitlines() if line.strip()
-            ),
-            warnings=tuple(
-                line for line in warnings_text.splitlines() if line.strip()
-            ),
-        )
-        pdf = render_pdf_report(report)
-        st.success("Your engineering report has been generated.")
-        st.download_button(
-            "Download engineering PDF",
-            data=pdf,
-            file_name="facadekit-calculation-report.pdf",
-            mime="application/pdf",
-            type="primary",
-        )
-    except (json.JSONDecodeError, TypeError, ValueError, RuntimeError) as error:
-        st.error(f"Report error: {error}")
+        try:
+            report = CalculationReport(
+                title=title,
+                project_name=project,
+                calculation_type=calculation,
+                inputs=inputs_dict,
+                results=results_dict,
+                assumptions=tuple(
+                    line.strip() for line in assumptions_text.splitlines() if line.strip()
+                ),
+                warnings=tuple(
+                    line.strip() for line in warnings_text.splitlines() if line.strip()
+                ),
+            )
+            st.download_button(
+                "Download engineering PDF",
+                data=render_pdf_report(report),
+                file_name="facadekit-calculation-report.pdf",
+                mime="application/pdf",
+                type="primary",
+                use_container_width=True,
+            )
+        except (TypeError, ValueError, RuntimeError) as error:
+            st.error(f"Report error: {error}")
