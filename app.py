@@ -7,47 +7,72 @@ Run with:
 
 from __future__ import annotations
 
+import importlib
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from facadekit.beam import (
-    BeamDistributedLoad,
-    BeamPointLoad,
-    cantilever_beam,
-    check_bending_stress,
-    check_deflection,
-    continuous_beam,
-    simply_supported_beam,
-)
-from facadekit.beam_profile import evaluate_beam_profile
-from facadekit.materials import (
-    get_aluminium_extrusion_material,
-    list_aluminium_extrusion_materials,
-)
-from facadekit.report import CalculationReport, render_pdf_report
-from facadekit.section import (
-    c_channel_section,
-    i_section,
-    linear_mass_kg_per_m,
-    rectangular_hollow_section,
-    rectangular_solid_section,
-)
-from facadekit.ui import (
-    apply_app_theme,
-    render_beam_diagrams,
-    render_continuous_beam_visual,
-    render_engineering_notice,
-    render_page_header,
-    render_section_heading,
-    render_section_visual,
-    render_utilization_bar,
-    render_wind_facade_visual,
-)
-from facadekit.wind import (
-    mullion_line_load_kN_per_m,
-    net_facade_pressure,
-    panel_resultant_force_kN,
-    velocity_pressure,
-)
+import facadekit
+import facadekit.beam
+import facadekit.beam_profile
+import facadekit.materials
+import facadekit.report
+import facadekit.section
+import facadekit.ui
+import facadekit.wind
+
+_SRC_DIR = str(Path(__file__).resolve().parent / "src")
+if not hasattr(facadekit.section, "i_section") or not hasattr(
+    facadekit.ui, "render_beam_diagrams"
+):
+    if _SRC_DIR in sys.path:
+        sys.path.remove(_SRC_DIR)
+    sys.path.insert(0, _SRC_DIR)
+    for _mod_name in [
+        name for name in sys.modules if name == "facadekit" or name.startswith("facadekit.")
+    ]:
+        sys.modules.pop(_mod_name, None)
+    importlib.invalidate_caches()
+    facadekit = importlib.import_module("facadekit")
+    facadekit.beam = importlib.import_module("facadekit.beam")
+    facadekit.beam_profile = importlib.import_module("facadekit.beam_profile")
+    facadekit.materials = importlib.import_module("facadekit.materials")
+    facadekit.report = importlib.import_module("facadekit.report")
+    facadekit.section = importlib.import_module("facadekit.section")
+    facadekit.ui = importlib.import_module("facadekit.ui")
+    facadekit.wind = importlib.import_module("facadekit.wind")
+
+BeamDistributedLoad = facadekit.beam.BeamDistributedLoad
+BeamPointLoad = facadekit.beam.BeamPointLoad
+cantilever_beam = facadekit.beam.cantilever_beam
+check_bending_stress = facadekit.beam.check_bending_stress
+check_deflection = facadekit.beam.check_deflection
+continuous_beam = facadekit.beam.continuous_beam
+simply_supported_beam = facadekit.beam.simply_supported_beam
+evaluate_beam_profile = facadekit.beam_profile.evaluate_beam_profile
+get_aluminium_extrusion_material = facadekit.materials.get_aluminium_extrusion_material
+list_aluminium_extrusion_materials = facadekit.materials.list_aluminium_extrusion_materials
+CalculationReport = facadekit.report.CalculationReport
+render_pdf_report = facadekit.report.render_pdf_report
+c_channel_section = facadekit.section.c_channel_section
+i_section = facadekit.section.i_section
+linear_mass_kg_per_m = facadekit.section.linear_mass_kg_per_m
+rectangular_hollow_section = facadekit.section.rectangular_hollow_section
+rectangular_solid_section = facadekit.section.rectangular_solid_section
+apply_app_theme = facadekit.ui.apply_app_theme
+render_beam_diagrams = facadekit.ui.render_beam_diagrams
+render_continuous_beam_visual = facadekit.ui.render_continuous_beam_visual
+render_engineering_notice = facadekit.ui.render_engineering_notice
+render_page_header = facadekit.ui.render_page_header
+render_section_heading = facadekit.ui.render_section_heading
+render_section_visual = facadekit.ui.render_section_visual
+render_utilization_bar = facadekit.ui.render_utilization_bar
+render_wind_facade_visual = facadekit.ui.render_wind_facade_visual
+mullion_line_load_kN_per_m = facadekit.wind.mullion_line_load_kN_per_m
+net_facade_pressure = facadekit.wind.net_facade_pressure
+panel_resultant_force_kN = facadekit.wind.panel_resultant_force_kN
+velocity_pressure = facadekit.wind.velocity_pressure
 
 SECTION_SHAPES = [
     "Rectangular hollow section (RHS)",
