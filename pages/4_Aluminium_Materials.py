@@ -7,10 +7,16 @@ from facadekit.materials import (
     get_aluminium_extrusion_material,
     list_aluminium_extrusion_materials,
 )
+from facadekit.ui import apply_app_theme, render_page_header, render_section_heading
 
-st.set_page_config(page_title="Aluminium Materials | FacadeKit", page_icon="🏢")
-st.title("Aluminium extrusion material properties")
-st.caption("Traceable product-property lookup | Alpha")
+st.set_page_config(page_title="Aluminium Materials | FacadeKit", page_icon="🏢", layout="wide")
+apply_app_theme()
+render_page_header(
+    "Aluminium extrusion materials",
+    "Look up selected minimum mechanical properties with a visible source trail.",
+    "MATERIAL REFERENCE",
+)
+render_section_heading("Material property lookup", "Select the alloy, temper and specimen thickness to retrieve the corresponding source band.", "01 · MATERIAL SELECTION")
 
 st.warning(
     "Material-property lookup only. This page does not calculate AS/NZS 1664 "
